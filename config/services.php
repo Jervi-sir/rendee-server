@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'nabda_otp' => [
+        'base_url' => env('NABDA_OTP_BASE_URL', 'https://api.nabdaotp.com'),
+        'api_key' => env('NABDA_OTP_API_KEY'),
+        'timeout' => (int) env('NABDA_OTP_TIMEOUT', 15),
+        'connect_timeout' => (int) env('NABDA_OTP_CONNECT_TIMEOUT', 5),
+        'retry_times' => (int) env('NABDA_OTP_RETRY_TIMES', 3),
+        'retry_sleep_ms' => (int) env('NABDA_OTP_RETRY_SLEEP_MS', 100),
+        'default_template' => env('NABDA_OTP_DEFAULT_TEMPLATE', 'رمز التحقق الخاص بك هو: :code'),
+        'default_country_code' => env('NABDA_OTP_DEFAULT_COUNTRY_CODE', '213'),
+    ],
 ];

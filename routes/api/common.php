@@ -10,6 +10,7 @@ use App\Http\Controllers\V1\Api\Auth\RegisterController;
 use App\Http\Controllers\V1\Api\Common\AppVersionController;
 use App\Http\Controllers\V1\Api\Common\CatalogController;
 use App\Http\Controllers\V1\Api\Common\ContactController;
+use App\Http\Controllers\V1\Api\Common\NabdaOtpTestController;
 use App\Http\Controllers\V1\Api\Common\NotificationController;
 use App\Http\Controllers\V1\Api\Common\SendUserNotificationController;
 use App\Http\Controllers\V1\Api\Common\SupportMessageController;
@@ -47,6 +48,13 @@ Route::post('notifications/send-to-user', SendUserNotificationController::class)
 Route::post('users/{userId}/notify', SendUserNotificationController::class)->name('api.v1.users.notify');
 Route::post('notifications/broadcast', [NotificationController::class, 'broadcast'])->name('api.v1.notifications.broadcast');
 Route::post('notifications/test-booking', [NotificationController::class, 'testBooking'])->name('api.v1.notifications.test-booking');
+
+// NabdaOTP Test Routes (Throttled for safety)
+Route::prefix('nabda-otp/test')->middleware('throttle:10,1')->group(function () {
+    Route::post('send-otp', [NabdaOtpTestController::class, 'sendOtp'])->name('api.v1.nabda-otp.send-otp');
+    Route::post('verify-otp', [NabdaOtpTestController::class, 'verifyOtp'])->name('api.v1.nabda-otp.verify-otp');
+    Route::post('send-message', [NabdaOtpTestController::class, 'sendMessage'])->name('api.v1.nabda-otp.send-message');
+});
 
 // ──────────────────────────────────────────────
 // Terms & Conditions / Consents (Public)

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\PartnerSchedule;
 use App\Models\PartnerService;
+use App\Services\NabdaOtp\Contracts\NabdaOtpServiceInterface;
+use App\Services\NabdaOtp\NabdaOtpService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -19,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(NabdaOtpServiceInterface::class, fn () => new NabdaOtpService);
     }
 
     /**
@@ -47,13 +49,13 @@ class AppServiceProvider extends ServiceProvider
         );
 
         Password::defaults(
-            fn(): ?Password => app()->isProduction()
+            fn (): ?Password => app()->isProduction()
                 ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
+                    ->mixedCase()
+                    ->letters()
+                    ->numbers()
+                    ->symbols()
+                    ->uncompromised()
                 : null,
         );
     }
