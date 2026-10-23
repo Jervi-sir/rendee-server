@@ -43,7 +43,11 @@ Route::get('app/version-check', [AppVersionController::class, 'check'])->name('a
 Route::get('catalogs', [CatalogController::class, 'index'])->name('api.v1.catalogs');
 Route::get('support-messages/info', [SupportMessageController::class, 'info'])->name('api.v1.support-messages.info');
 Route::post('support-messages', [SupportMessageController::class, 'store'])->name('api.v1.support-messages.store');
+use App\Http\Controllers\V1\Api\Common\NotificationDebugController;
 Route::post('notifications/test', [NotificationController::class, 'sendTest'])->name('api.v1.notifications.public-test');
+Route::get('notifications/debug/devices', [NotificationDebugController::class, 'listDevices'])->name('api.v1.notifications.debug.devices');
+Route::post('notifications/debug/send', [NotificationDebugController::class, 'sendTest'])->name('api.v1.notifications.debug.send');
+Route::post('notifications/debug/receipts', [NotificationDebugController::class, 'checkReceipts'])->name('api.v1.notifications.debug.receipts');
 Route::post('notifications/send-to-user', SendUserNotificationController::class)->name('api.v1.notifications.send-to-user');
 Route::post('users/{userId}/notify', SendUserNotificationController::class)->name('api.v1.users.notify');
 Route::post('notifications/broadcast', [NotificationController::class, 'broadcast'])->name('api.v1.notifications.broadcast');

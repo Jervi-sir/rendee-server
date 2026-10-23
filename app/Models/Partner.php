@@ -38,8 +38,6 @@ class Partner extends Model
         return [
             'lat' => 'decimal:8',
             'lng' => 'decimal:8',
-            'lat' => 'decimal:8',
-            'lng' => 'decimal:8',
             'is_available' => 'boolean',
             'emergency_24_7' => 'boolean',
             'is_on_duty' => 'boolean',
@@ -100,6 +98,11 @@ class Partner extends Model
     public function likes(): HasMany
     {
         return $this->hasMany(LikedPartner::class);
+    }
+
+    public function patientNotes(): HasMany
+    {
+        return $this->hasMany(PartnerPatientNote::class);
     }
 
     public function getLocationAttribute(): string
@@ -183,7 +186,7 @@ class Partner extends Model
             ];
 
             $data['schedules'] = $this->schedules->map(function ($sch) use ($daysOfWeek) {
-                $dayMeta = $daysOfWeek[$sch->day_of_week] ?? ['en' => 'Day '.$sch->day_of_week, 'ar' => 'اليوم '.$sch->day_of_week, 'fr' => 'Jour '.$sch->day_of_week];
+                $dayMeta = $daysOfWeek[$sch->day_of_week] ?? ['en' => 'Day ' . $sch->day_of_week, 'ar' => 'اليوم ' . $sch->day_of_week, 'fr' => 'Jour ' . $sch->day_of_week];
 
                 return [
                     'id' => $sch->id,
@@ -223,7 +226,7 @@ class Partner extends Model
         }
 
         return [
-            'id' => 'm'.($index + 1),
+            'id' => 'm' . ($index + 1),
             'lat' => $this->lat ? (float) $this->lat : 35.6969,
             'lng' => $this->lng ? (float) $this->lng : -0.6331,
             'title' => $title,

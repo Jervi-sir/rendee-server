@@ -26,6 +26,7 @@ class DashboardController extends Controller
 
         $page = max(1, (int) $request->query('page', 1));
         $perPage = max(1, min(100, (int) $request->query('per_page', 10)));
+        $statusFilter = $request->query('status');
 
         if (! $partner) {
             return response()->json([
@@ -67,7 +68,7 @@ class DashboardController extends Controller
 
         // Header details
         $prefix = $partner->profession_code === 'doctor' ? '' : '';
-        $partnerName = $prefix.($partner->name ?? $partner->user?->full_name ?? $partner->user?->name ?? 'شريك');
+        $partnerName = $prefix . ($partner->name ?? $partner->user?->full_name ?? $partner->user?->name ?? 'شريك');
         $speciality = $partner->display_speciality ?? $partner->specialty?->ar ?? $partner->specialty?->en ?? 'عام';
         $dateLabel = Carbon::now()->translatedFormat('l، d F Y');
 
@@ -103,11 +104,17 @@ class DashboardController extends Controller
             ->where('status_code', Booking::STATUS_CANCELLED)
             ->count();
 
-        // Paginated Newest Appointments
-        $paginator = Booking::with(['service.catalog', 'patient.user', 'status'])
-            ->where('partner_id', $partner->id)
-            ->orderBy('booking_date', 'asc')
-            ->orderBy('booking_time', 'asc')
+        // Paginated Appointments with optional status filter
+        $appointmentsQuery = Booking::with(['service.catalog', 'patient.user', 'status'])
+            ->where('partner_id', $partner->id);
+
+        if ($statusFilter && $statusFilter !== 'all') {
+            $appointmentsQuery->where('status_code', $statusFilter);
+        }
+
+        $paginator = $appointmentsQuery
+            ->orderBy('booking_date', 'desc')
+            ->orderBy('booking_time', 'desc')
             ->paginate($perPage, ['*'], 'page', $page);
 
         $appointments = collect($paginator->items())->map(function ($booking) {

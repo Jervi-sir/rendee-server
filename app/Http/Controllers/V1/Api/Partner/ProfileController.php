@@ -44,6 +44,7 @@ class ProfileController extends Controller
             'partner_type_code' => $partner?->profession_code ?? '',
             'partner_type' => $partnerTypeName,
             'profession_label' => $partnerTypeName,
+            'name' => $user->name ?? '',
             'full_name' => $user->full_name ?? $user->name ?? '',
             'email' => $user->email ?? '',
             'phone_number' => $user->phone_number ?? '',
@@ -202,27 +203,27 @@ class ProfileController extends Controller
         // Image upload handling (file, base64 data uri, or url string)
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('avatars', 'public');
-            $user->image_url = '/storage/'.$path;
+            $user->image_url = '/storage/' . $path;
         } elseif ($request->hasFile('image_url')) {
             $path = $request->file('image_url')->store('avatars', 'public');
-            $user->image_url = '/storage/'.$path;
+            $user->image_url = '/storage/' . $path;
         } elseif ($request->filled('image') && is_string($request->input('image')) && str_starts_with($request->input('image'), 'data:image')) {
             $imageData = $request->input('image');
             @[$type, $imageData] = explode(';', $imageData);
             @[, $imageData] = explode(',', $imageData);
             if ($imageData) {
-                $filename = 'avatars/'.uniqid('partner_avatar_').'.jpg';
+                $filename = 'avatars/' . uniqid('partner_avatar_') . '.jpg';
                 Storage::disk('public')->put($filename, base64_decode($imageData));
-                $user->image_url = '/storage/'.$filename;
+                $user->image_url = '/storage/' . $filename;
             }
         } elseif ($request->filled('image_url') && is_string($request->input('image_url')) && str_starts_with($request->input('image_url'), 'data:image')) {
             $imageData = $request->input('image_url');
             @[$type, $imageData] = explode(';', $imageData);
             @[, $imageData] = explode(',', $imageData);
             if ($imageData) {
-                $filename = 'avatars/'.uniqid('partner_avatar_').'.jpg';
+                $filename = 'avatars/' . uniqid('partner_avatar_') . '.jpg';
                 Storage::disk('public')->put($filename, base64_decode($imageData));
-                $user->image_url = '/storage/'.$filename;
+                $user->image_url = '/storage/' . $filename;
             }
         } elseif (array_key_exists('image_url', $validated)) {
             $user->image_url = $validated['image_url'];

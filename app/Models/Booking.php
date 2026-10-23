@@ -122,6 +122,11 @@ class Booking extends Model
         return $this->hasMany(BookingHistory::class);
     }
 
+    public function notes(): HasMany
+    {
+        return $this->hasMany(PartnerPatientNote::class);
+    }
+
     /**
      * Format booking details for patient-facing APIs.
      */

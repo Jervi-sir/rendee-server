@@ -147,14 +147,24 @@ class MapController extends Controller
             ],
         ];
 
+        $legends = [];
         foreach ($professions as $prof) {
             $code = $prof->code;
             $label = $prof->ar ?? $prof->fr ?? $prof->en ?? $code;
+            $hex = $prof->hex ?? '#0284C7';
             $count = count(array_filter($markers, fn ($m) => ($m['profession']['code'] ?? '') === $code));
 
             $filters[] = [
                 'key' => $code,
                 'label' => $label,
+                'count' => $count,
+                'hex' => $hex,
+            ];
+
+            $legends[] = [
+                'code' => $code,
+                'label' => $label,
+                'hex' => $hex,
                 'count' => $count,
             ];
         }
@@ -162,6 +172,7 @@ class MapController extends Controller
         return response()->json([
             'markers' => $markers,
             'filters' => $filters,
+            'legends' => $legends,
             'wilayas' => Wilaya::getActiveWilayas(),
         ]);
     }

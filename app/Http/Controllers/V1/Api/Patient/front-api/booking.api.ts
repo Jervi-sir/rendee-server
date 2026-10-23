@@ -207,6 +207,12 @@ export interface AttemptBookingScheduleItem {
     end_time: string;
     slot_duration_minutes: number;
     is_active: boolean;
+    morning_is_active?: boolean;
+    morning_start_time?: string;
+    morning_end_time?: string;
+    evening_is_active?: boolean;
+    evening_start_time?: string;
+    evening_end_time?: string;
 }
 
 export interface AttemptBookingBookable {

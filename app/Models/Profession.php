@@ -27,7 +27,37 @@ class Profession extends Model
         'fr',
         'ar',
         'hex',
+        'icon_svg_dark',
+        'icon_svg_light',
     ];
+
+    /**
+     * Get the full URL for the dark SVG icon.
+     */
+    public function getIconSvgDarkUrlAttribute(): ?string
+    {
+        if (! $this->icon_svg_dark) {
+            return null;
+        }
+
+        return str_starts_with($this->icon_svg_dark, 'http')
+            ? $this->icon_svg_dark
+            : url($this->icon_svg_dark);
+    }
+
+    /**
+     * Get the full URL for the light SVG icon.
+     */
+    public function getIconSvgLightUrlAttribute(): ?string
+    {
+        if (! $this->icon_svg_light) {
+            return null;
+        }
+
+        return str_starts_with($this->icon_svg_light, 'http')
+            ? $this->icon_svg_light
+            : url($this->icon_svg_light);
+    }
 
     public function partners(): HasMany
     {

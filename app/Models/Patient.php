@@ -72,4 +72,9 @@ class Patient extends Model
     {
         return $this->hasMany(Rating::class);
     }
+
+    public function partnerNotes(): HasMany
+    {
+        return $this->hasMany(PartnerPatientNote::class);
+    }
 }

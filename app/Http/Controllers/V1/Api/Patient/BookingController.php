@@ -387,6 +387,12 @@ class BookingController extends Controller
                     'end_time' => $sch->end_time,
                     'slot_duration_minutes' => 30,
                     'is_active' => $sch->is_active,
+                    'morning_is_active' => $sch->morning_is_active,
+                    'morning_start_time' => $sch->morning_start_time,
+                    'morning_end_time' => $sch->morning_end_time,
+                    'evening_is_active' => $sch->evening_is_active,
+                    'evening_start_time' => $sch->evening_start_time,
+                    'evening_end_time' => $sch->evening_end_time,
                 ];
             })->toArray();
         }

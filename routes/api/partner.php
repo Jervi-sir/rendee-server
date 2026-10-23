@@ -108,5 +108,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('bookings/{id}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
         Route::post('bookings/{id}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
         Route::post('bookings/{id}/follow-up', [BookingController::class, 'followUp'])->name('bookings.follow-up');
+
+        // Patient Notes
+        Route::get('notes', [\App\Http\Controllers\V1\Api\Partner\PatientNotesController::class, 'index'])->name('notes.index');
+        Route::post('notes', [\App\Http\Controllers\V1\Api\Partner\PatientNotesController::class, 'store'])->name('notes.store');
+        Route::get('notes/{id}', [\App\Http\Controllers\V1\Api\Partner\PatientNotesController::class, 'show'])->name('notes.show');
+        Route::put('notes/{id}', [\App\Http\Controllers\V1\Api\Partner\PatientNotesController::class, 'update'])->name('notes.update');
+        Route::delete('notes/{id}', [\App\Http\Controllers\V1\Api\Partner\PatientNotesController::class, 'destroy'])->name('notes.destroy');
     });
 });
