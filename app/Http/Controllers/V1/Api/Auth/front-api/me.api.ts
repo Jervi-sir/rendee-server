@@ -7,6 +7,7 @@ import { AuthUser } from './register.api';
 // ─────────────────────────────────────────────
 
 export interface MeResponse {
+    message?: string;
     user: AuthUser;
 }
 

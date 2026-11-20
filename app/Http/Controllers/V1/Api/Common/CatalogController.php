@@ -66,6 +66,7 @@ class CatalogController extends Controller
             $includes = $this->parseIncludes($rawIncludes);
         }
 
+        $lang = $this->resolveLang($request);
         $data = [];
 
         foreach ($includes as $include) {
@@ -73,16 +74,16 @@ class CatalogController extends Controller
             if ($include === 'registery_types') {
                 $userRoles = UserRole::where('code', UserRole::PATIENT)
                     ->get()
-                    ->map(function (UserRole $role) {
-                        $arr = $role->toArray();
+                    ->map(function (UserRole $role) use ($lang) {
+                        $arr = $this->formatCatalogItem($role->toArray(), $lang);
                         $arr['source'] = 'user_role';
 
                         return $arr;
                     });
 
                 $professions = Profession::all()
-                    ->map(function (Profession $prof) {
-                        $arr = $prof->toArray();
+                    ->map(function (Profession $prof) use ($lang) {
+                        $arr = $this->formatCatalogItem($prof->toArray(), $lang);
                         $arr['source'] = 'profession';
 
                         return $arr;
@@ -164,10 +165,48 @@ class CatalogController extends Controller
                     break;
             }
 
-            $data[$include] = $query->get();
+            $data[$include] = $query->get()
+                ->map(fn ($item) => $this->formatCatalogItem($item->toArray(), $lang))
+                ->values();
         }
 
         return response()->json($data);
+    }
+
+    private function resolveLang(Request $request): string
+    {
+        $lang = strtolower(substr((string) ($request->input('lang') ?? $request->header('Accept-Language', 'ar')), 0, 2));
+
+        return in_array($lang, ['ar', 'fr', 'en'], true) ? $lang : 'ar';
+    }
+
+    /**
+     * Format a catalog item by replacing en/fr/ar with a single `label`
+     * and stripping timestamps.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    private function formatCatalogItem(array $item, string $lang): array
+    {
+        if (array_key_exists('ar', $item) || array_key_exists('fr', $item) || array_key_exists('en', $item)) {
+            $item['label'] = match ($lang) {
+                'fr' => $item['fr'] ?? $item['en'] ?? $item['ar'] ?? null,
+                'en' => $item['en'] ?? $item['fr'] ?? $item['ar'] ?? null,
+                default => $item['ar'] ?? $item['fr'] ?? $item['en'] ?? null,
+            };
+        }
+
+        unset($item['en'], $item['fr'], $item['ar'], $item['created_at'], $item['updated_at']);
+
+        if (isset($item['specialities']) && is_array($item['specialities'])) {
+            $item['specialities'] = array_map(
+                fn (array $spec) => $this->formatCatalogItem($spec, $lang),
+                $item['specialities']
+            );
+        }
+
+        return $item;
     }
 
     /**

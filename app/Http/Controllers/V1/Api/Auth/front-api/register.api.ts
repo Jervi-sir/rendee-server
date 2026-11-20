@@ -39,24 +39,66 @@ export interface RegisterRequest {
     profile_completed?: boolean;
 }
 
-/** The user object returned after registration. */
+export interface AuthProfession {
+    code: string;
+    en?: string;
+    fr?: string;
+    ar?: string;
+}
+
+export interface AuthPartner {
+    id: number;
+    name?: string;
+    profession_code?: string;
+    profession?: AuthProfession;
+    speciality?: string;
+    speciality_code?: string;
+    license_number?: string;
+    phone?: string;
+    wilaya?: string;
+    wilaya_code?: string;
+    commune?: string;
+    city?: string;
+    address?: string;
+    bio?: string;
+    is_available?: boolean;
+    is_active?: boolean;
+    is_verified?: boolean;
+}
+
+export interface AuthPatient {
+    id: number;
+    date_of_birth?: string;
+    gender?: string;
+    blood_type?: string;
+    wilaya?: string;
+    wilaya_code?: string;
+    commune?: string;
+    address?: string;
+}
+
+/** The user object returned by `/auth/me`. */
 export interface AuthUser {
     id: number;
     user_role_code: string;
     name: string;
-    full_name: string | null;
-    email: string;
-    phone_number: string | null;
+    full_name?: string | null;
+    email?: string | null;
+    phone_number?: string | null;
+    image_url?: string | null;
     profile_completed: boolean;
+    created_at?: string;
+    partner?: AuthPartner;
+    patient?: AuthPatient;
     [key: string]: unknown;
 }
 
 /** POST /api/v1/auth/register – response body. */
 export interface RegisterResponse {
+    success: boolean;
     message: string;
     token_type: 'Bearer';
     access_token: string;
-    user: AuthUser;
 }
 
 /** Validation error shape returned by Laravel (422). */
@@ -79,7 +121,7 @@ export interface RegisterValidationError {
  *
  * @example
  * ```ts
- * const { user, access_token } = await register({
+ * const { access_token } = await register({
  *   user_role_code: 'patient',
  *   email: 'ali@example.com',
  *   password: 'secret123',

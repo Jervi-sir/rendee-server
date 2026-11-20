@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Booking;
 use App\Models\Partner;
 use Carbon\Carbon;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    use ResolvesLocale;
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -47,17 +49,17 @@ class DashboardController extends Controller
                     'total_completed' => 0,
                     'pending_requests' => 0,
                 ],
-                'stats_list' => [
-                    ['key' => 'pending', 'label' => 'قيد الانتظار', 'value' => '0'],
-                    ['key' => 'in_progress', 'label' => 'جاري الموعد', 'value' => '0'],
-                    ['key' => 'confirmed', 'label' => 'مؤكدة', 'value' => '0'],
-                    ['key' => 'completed', 'label' => 'المكتملة', 'value' => '0'],
-                    ['key' => 'cancelled', 'label' => 'الملغاة', 'value' => '0'],
-                    ['key' => 'today_appointments', 'label' => 'حجوزات اليوم', 'value' => '0'],
-                    ['key' => 'completed_today', 'label' => 'المكتملة اليوم', 'value' => '0'],
-                    ['key' => 'total_completed', 'label' => 'إجمالي المكتملة', 'value' => '0'],
-                    ['key' => 'pending_requests', 'label' => 'قيد الانتظار', 'value' => '0'],
-                ],
+                'stats_list' => $this->formatStatsList([
+                    'pending' => 0,
+                    'in_progress' => 0,
+                    'confirmed' => 0,
+                    'completed' => 0,
+                    'cancelled' => 0,
+                    'today_appointments' => 0,
+                    'completed_today' => 0,
+                    'total_completed' => 0,
+                    'pending_requests' => 0,
+                ], $this->resolveLang()),
                 'appointments' => [],
                 'current_page' => 1,
                 'next_page' => null,
@@ -127,10 +129,10 @@ class DashboardController extends Controller
                 $statusLabel = 'مكتمل';
             }
 
-            $serviceName = $booking->service?->catalog?->ar
-                ?? $booking->service?->catalog?->en
+            $lang = $this->resolveLang();
+            $serviceName = $this->pickLang($booking->service?->catalog, $lang)
                 ?? $booking->service?->name
-                ?? 'استشارة';
+                ?? $this->tr(['ar' => 'استشارة', 'fr' => 'Consultation', 'en' => 'Consultation'], $lang);
 
             return [
                 'id' => $booking->id,
@@ -167,22 +169,52 @@ class DashboardController extends Controller
                 'total_completed' => $completedBookingsCount,
                 'pending_requests' => $pendingBookingsCount,
             ],
-            'stats_list' => [
-                ['key' => 'pending', 'label' => 'قيد الانتظار', 'value' => (string) $pendingBookingsCount],
-                ['key' => 'in_progress', 'label' => 'جاري الموعد', 'value' => (string) $inProgressBookingsCount],
-                ['key' => 'confirmed', 'label' => 'مؤكدة', 'value' => (string) $confirmedBookingsCount],
-                ['key' => 'completed', 'label' => 'المكتملة', 'value' => (string) $completedBookingsCount],
-                ['key' => 'cancelled', 'label' => 'الملغاة', 'value' => (string) $cancelledBookingsCount],
-                ['key' => 'today_appointments', 'label' => 'حجوزات اليوم', 'value' => (string) $todayBookingsCount],
-                ['key' => 'completed_today', 'label' => 'المكتملة اليوم', 'value' => (string) $completedTodayCount],
-                ['key' => 'total_completed', 'label' => 'إجمالي المكتملة', 'value' => (string) $completedBookingsCount],
-                ['key' => 'pending_requests', 'label' => 'قيد الانتظار', 'value' => (string) $pendingBookingsCount],
-            ],
+            'stats_list' => $this->formatStatsList([
+                'pending' => $pendingBookingsCount,
+                'in_progress' => $inProgressBookingsCount,
+                'confirmed' => $confirmedBookingsCount,
+                'completed' => $completedBookingsCount,
+                'cancelled' => $cancelledBookingsCount,
+                'today_appointments' => $todayBookingsCount,
+                'completed_today' => $completedTodayCount,
+                'total_completed' => $completedBookingsCount,
+                'pending_requests' => $pendingBookingsCount,
+            ], $this->resolveLang()),
             'appointments' => $appointments,
             'current_page' => $paginator->currentPage(),
             'next_page' => $paginator->hasMorePages() ? $paginator->currentPage() + 1 : null,
             'total' => $paginator->total(),
             'agenda' => $appointments,
         ]);
+    }
+
+    /**
+     * @param  array<string, int>  $counts
+     * @return array<int, array{key: string, label: string, value: string}>
+     */
+    private function formatStatsList(array $counts, string $lang): array
+    {
+        $labels = [
+            'pending' => ['ar' => 'قيد الانتظار', 'fr' => 'En attente', 'en' => 'Pending'],
+            'in_progress' => ['ar' => 'جاري الموعد', 'fr' => 'En cours', 'en' => 'In Progress'],
+            'confirmed' => ['ar' => 'مؤكدة', 'fr' => 'Confirmés', 'en' => 'Confirmed'],
+            'completed' => ['ar' => 'المكتملة', 'fr' => 'Terminés', 'en' => 'Completed'],
+            'cancelled' => ['ar' => 'الملغاة', 'fr' => 'Annulés', 'en' => 'Cancelled'],
+            'today_appointments' => ['ar' => 'حجوزات اليوم', 'fr' => 'Rendez-vous du jour', 'en' => "Today's Appointments"],
+            'completed_today' => ['ar' => 'المكتملة اليوم', 'fr' => "Terminés aujourd'hui", 'en' => 'Completed Today'],
+            'total_completed' => ['ar' => 'إجمالي المكتملة', 'fr' => 'Total terminés', 'en' => 'Total Completed'],
+            'pending_requests' => ['ar' => 'قيد الانتظار', 'fr' => 'En attente', 'en' => 'Pending Requests'],
+        ];
+
+        $list = [];
+        foreach ($counts as $key => $value) {
+            $list[] = [
+                'key' => $key,
+                'label' => $this->tr($labels[$key], $lang),
+                'value' => (string) $value,
+            ];
+        }
+
+        return $list;
     }
 }

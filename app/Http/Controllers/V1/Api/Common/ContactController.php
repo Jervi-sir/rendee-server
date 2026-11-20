@@ -49,11 +49,12 @@ class ContactController extends Controller
             ], 401);
         }
 
+        $lang = $this->resolveLang($request);
         $contacts = $user->contacts()
             ->with('platform')
             ->orderBy('id', 'asc')
             ->get()
-            ->map(fn (UserContact $contact) => $this->formatContact($contact));
+            ->map(fn (UserContact $contact) => $this->formatContact($contact, $lang));
 
         return response()->json([
             'success' => true,
@@ -110,7 +111,7 @@ class ContactController extends Controller
 
         return response()->json([
             'success' => true,
-            'contact' => $this->formatContact($contact),
+            'contact' => $this->formatContact($contact, $this->resolveLang($request)),
         ]);
     }
 
@@ -180,7 +181,7 @@ class ContactController extends Controller
                 $contact->target_user_type = $item['target_user_type'] ?? $user->user_role_code;
                 $contact->save();
 
-                $savedContacts[] = $this->formatContact($contact->load('platform'));
+                $savedContacts[] = $this->formatContact($contact->load('platform'), $this->resolveLang($request));
             }
 
             return response()->json([
@@ -215,7 +216,7 @@ class ContactController extends Controller
         $contact->target_user_type = $validated['target_user_type'] ?? $user->user_role_code;
         $contact->save();
 
-        $formatted = $this->formatContact($contact->load('platform'));
+        $formatted = $this->formatContact($contact->load('platform'), $this->resolveLang($request));
 
         return response()->json([
             'success' => true,
@@ -262,12 +263,19 @@ class ContactController extends Controller
         ]);
     }
 
+    private function resolveLang(Request $request): string
+    {
+        $lang = strtolower(substr((string) ($request->input('lang') ?? $request->header('Accept-Language', 'ar')), 0, 2));
+
+        return in_array($lang, ['ar', 'fr', 'en'], true) ? $lang : 'ar';
+    }
+
     /**
      * Explicitly format UserContact into clean API resource shape.
      *
      * @return array<string, mixed>
      */
-    private function formatContact(UserContact $contact): array
+    private function formatContact(UserContact $contact, string $lang = 'ar'): array
     {
         return [
             'id' => $contact->id,
@@ -275,14 +283,14 @@ class ContactController extends Controller
             'platform_code' => $contact->platform_code,
             'platform' => $contact->platform ? [
                 'code' => $contact->platform->code,
-                'en' => $contact->platform->en,
-                'fr' => $contact->platform->fr,
-                'ar' => $contact->platform->ar,
+                'label' => match ($lang) {
+                    'fr' => $contact->platform->fr ?? $contact->platform->en ?? $contact->platform->ar,
+                    'en' => $contact->platform->en ?? $contact->platform->fr ?? $contact->platform->ar,
+                    default => $contact->platform->ar ?? $contact->platform->fr ?? $contact->platform->en,
+                },
             ] : null,
             'url' => $contact->url,
             'target_user_type' => $contact->target_user_type,
-            'created_at' => $contact->created_at?->toISOString(),
-            'updated_at' => $contact->updated_at?->toISOString(),
         ];
     }
 

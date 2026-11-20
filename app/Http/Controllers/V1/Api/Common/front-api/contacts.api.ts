@@ -13,8 +13,6 @@ export interface UserContactItem {
     platform?: ContactPlatform | null;
     url: string;
     target_user_type?: string | null;
-    created_at?: string;
-    updated_at?: string;
 }
 
 export interface UpsertContactPayload {

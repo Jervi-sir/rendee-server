@@ -12,6 +12,31 @@ use Illuminate\Validation\ValidationException;
 
 class ChangePasswordController extends Controller
 {
+    private function resolveLang(Request $request): string
+    {
+        $lang = strtolower(substr((string) ($request->input('lang') ?? $request->header('Accept-Language', 'ar')), 0, 2));
+
+        return in_array($lang, ['ar', 'fr', 'en'], true) ? $lang : 'ar';
+    }
+
+    private function msg(string $key, string $lang): string
+    {
+        $messages = [
+            'current_password_incorrect' => [
+                'ar' => 'كلمة المرور الحالية غير صحيحة.',
+                'fr' => 'Le mot de passe actuel est incorrect.',
+                'en' => 'The current password is incorrect.',
+            ],
+            'password_changed' => [
+                'ar' => 'تم تغيير كلمة المرور بنجاح.',
+                'fr' => 'Mot de passe modifié avec succès.',
+                'en' => 'Password changed successfully.',
+            ],
+        ];
+
+        return $messages[$key][$lang] ?? $messages[$key]['ar'];
+    }
+
     /**
      * POST /api/v1/auth/change-password
      *
@@ -24,6 +49,7 @@ class ChangePasswordController extends Controller
      */
     public function __invoke(Request $request): JsonResponse
     {
+        $lang = $this->resolveLang($request);
         $validated = $request->validate([
             'current_password' => ['required', 'string'],
             'new_password' => ['required', 'string', 'confirmed', Password::min(6)],
@@ -34,7 +60,7 @@ class ChangePasswordController extends Controller
 
         if (! $user || ! Hash::check($validated['current_password'], $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => ['كلمة المرور الحالية غير صحيحة.'],
+                'current_password' => [$this->msg('current_password_incorrect', $lang)],
             ]);
         }
 
@@ -45,7 +71,7 @@ class ChangePasswordController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'تم تغيير كلمة المرور بنجاح.',
+            'message' => $this->msg('password_changed', $lang),
         ]);
     }
 }

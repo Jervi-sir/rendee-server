@@ -112,9 +112,12 @@ class LoginController extends Controller
 
         $token = $user->createToken($credentials['device_name'] ?? 'linked-app')->plainTextToken;
 
-        return response()->json(
-            $user->formatAuthResponse($token, 'Logged in successfully.')
-        );
+        return response()->json([
+            'success' => true,
+            'message' => 'Logged in successfully.',
+            'token_type' => 'Bearer',
+            'access_token' => $token,
+        ]);
     }
 }
 

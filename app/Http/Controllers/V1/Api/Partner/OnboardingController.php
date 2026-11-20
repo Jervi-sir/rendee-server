@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Partner;
 use App\Models\PartnerSchedule;
 use App\Models\PartnerService;
@@ -17,6 +18,7 @@ use Illuminate\Validation\Rule;
 
 class OnboardingController extends Controller
 {
+    use ResolvesLocale;
     /**
      * Get onboarding status, current step, and step completion indicators.
      */
@@ -69,7 +71,7 @@ class OnboardingController extends Controller
                 'years_experience' => $partner->years_experience,
                 'bio' => $partner->bio,
                 'wilaya_code' => $partner->wilaya_code,
-                'wilaya_name' => $partner->wilaya?->ar ?? $partner->wilaya?->en ?? null,
+                'wilaya_name' => $this->pickLang($partner->wilaya, $this->resolveLang(request())),
                 'city' => $partner->city,
                 'address' => $partner->address,
                 'lat' => $partner->lat ? (float) $partner->lat : null,
@@ -103,7 +105,17 @@ class OnboardingController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => $isComplete ? 'Onboarding completed successfully' : 'Onboarding saved',
+            'message' => $isComplete
+                ? $this->tr([
+                    'ar' => 'تم إكمال إعداد الحساب بنجاح',
+                    'fr' => 'Configuration du compte terminée avec succès',
+                    'en' => 'Onboarding completed successfully',
+                ], $this->resolveLang())
+                : $this->tr([
+                    'ar' => 'تم حفظ بيانات الإعداد',
+                    'fr' => 'Informations enregistrées',
+                    'en' => 'Onboarding saved',
+                ], $this->resolveLang()),
             'is_completed' => $isComplete,
             'current_step' => $stepStatus['current_step'],
             'total_steps' => 5,
@@ -367,30 +379,31 @@ class OnboardingController extends Controller
         $step4Schedule = $hasSchedule;
         $step5Contacts = ! empty($partner->phone_public) || $partner->contacts()->count() > 0 || ! empty($user->phone_number);
 
+        $lang = $this->resolveLang();
         $steps = [
             1 => [
                 'name' => 'speciality',
-                'title' => 'Spécialité & Licence',
+                'title' => $this->tr(['ar' => 'التخصص والترخيص', 'fr' => 'Spécialité & Licence', 'en' => 'Specialty & License'], $lang),
                 'is_completed' => $step1Speciality,
             ],
             2 => [
                 'name' => 'location',
-                'title' => 'Wilaya & Adresse du cabinet',
+                'title' => $this->tr(['ar' => 'الولاية وعنوان العيادة', 'fr' => 'Wilaya & Adresse du cabinet', 'en' => 'Wilaya & Clinic Address'], $lang),
                 'is_completed' => $step2Location,
             ],
             3 => [
                 'name' => 'services',
-                'title' => 'Prestations & Tarifs',
+                'title' => $this->tr(['ar' => 'الخدمات والأسعار', 'fr' => 'Prestations & Tarifs', 'en' => 'Services & Pricing'], $lang),
                 'is_completed' => $step3Services,
             ],
             4 => [
                 'name' => 'schedule',
-                'title' => 'Horaires d\'ouverture',
+                'title' => $this->tr(['ar' => 'أوقات العمل', 'fr' => 'Horaires d\'ouverture', 'en' => 'Opening Hours'], $lang),
                 'is_completed' => $step4Schedule,
             ],
             5 => [
                 'name' => 'contacts',
-                'title' => 'Téléphone public & Coordonnées',
+                'title' => $this->tr(['ar' => 'رقم الاستقبال ومعلومات الاتصال', 'fr' => 'Téléphone public & Coordonnées', 'en' => 'Public Phone & Contacts'], $lang),
                 'is_completed' => $step5Contacts,
             ],
         ];

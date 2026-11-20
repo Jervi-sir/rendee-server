@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { api } from '@/utils/api-client';
+import { api } from '@/utils/auth';
 
 // ─────────────────────────────────────────────
 // Types

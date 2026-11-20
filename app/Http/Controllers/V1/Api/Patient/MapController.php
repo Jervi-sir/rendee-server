@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Partner;
 use App\Models\Profession;
 use App\Models\Wilaya;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 
 class MapController extends Controller
 {
+    use ResolvesLocale;
     /**
      * GET /api/v1/patient/map
      *
@@ -92,7 +94,7 @@ class MapController extends Controller
                 default => '#0284C7',
             };
 
-            $communeLabel = $partner->commune?->ar ?? $partner->commune?->fr ?? $partner->commune?->en ?? $partner->city;
+            $communeLabel = $this->pickLang($partner->commune, $this->resolveLang()) ?? $partner->city;
 
             $specialityName = $partner->speciality?->ar
                 ?? $partner->speciality?->fr

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Partner;
 use App\Models\PartnerService;
 use App\Models\ServiceCatalog;
@@ -14,6 +15,7 @@ use Illuminate\Validation\Rule;
 
 class ServiceController extends Controller
 {
+    use ResolvesLocale;
     /**
      * Get list of services provided by the authenticated partner.
      */

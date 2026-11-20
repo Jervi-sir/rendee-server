@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Partner;
 use App\Models\PartnerSchedule;
 use App\Models\User;
@@ -11,6 +12,7 @@ use Illuminate\Http\Request;
 
 class ScheduleController extends Controller
 {
+    use ResolvesLocale;
     /**
      * Display weekly working schedule for the authenticated partner.
      */

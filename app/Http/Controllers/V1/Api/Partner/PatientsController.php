@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Booking;
 use App\Models\Partner;
 use App\Models\Patient;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 
 class PatientsController extends Controller
 {
+    use ResolvesLocale;
     /**
      * Get list of unique patients for the partner.
      */
@@ -178,27 +180,25 @@ class PatientsController extends Controller
             ->orderBy('booking_time', 'desc')
             ->get()
             ->map(function ($booking) {
-                $statusLabel = 'مؤكد';
-                if ($booking->status_code === 'pending') {
-                    $statusLabel = 'قيد الانتظار';
-                } elseif ($booking->status_code === 'cancelled') {
-                    $statusLabel = 'ملغي';
-                } elseif ($booking->status_code === 'completed') {
-                    $statusLabel = 'مكتمل';
-                }
+                $lang = $this->resolveLang();
+                $statusLabel = match ($booking->status_code) {
+                    'pending' => $this->tr(['ar' => 'قيد الانتظار', 'fr' => 'En attente', 'en' => 'Pending'], $lang),
+                    'cancelled' => $this->tr(['ar' => 'ملغي', 'fr' => 'Annulé', 'en' => 'Cancelled'], $lang),
+                    'completed' => $this->tr(['ar' => 'مكتمل', 'fr' => 'Terminé', 'en' => 'Completed'], $lang),
+                    default => $this->tr(['ar' => 'مؤكد', 'fr' => 'Confirmé', 'en' => 'Confirmed'], $lang),
+                };
 
-                $serviceName = $booking->service?->catalog?->ar
-                    ?? $booking->service?->catalog?->en
+                $serviceName = $this->pickLang($booking->service?->catalog, $lang)
                     ?? $booking->service?->name
-                    ?? 'فحص طبي';
+                    ?? $this->tr(['ar' => 'فحص طبي', 'fr' => 'Consultation médicale', 'en' => 'Medical checkup'], $lang);
 
                 return [
                     'id' => $booking->id,
                     'reference' => $booking->reference,
                     'date' => $booking->booking_date ? (is_string($booking->booking_date) ? $booking->booking_date : $booking->booking_date->format('Y-m-d')) : '',
                     'time' => $booking->booking_time ? Carbon::parse($booking->booking_time)->format('H:i') : '',
-                    'doctor_name' => ($booking->bookable?->name ?? 'طبيب'),
-                    'specialty' => $booking->bookable?->specialty?->ar ?? 'عام',
+                    'doctor_name' => $booking->bookable?->name ?? $this->tr(['ar' => 'طبيب', 'fr' => 'Médecin', 'en' => 'Doctor'], $lang),
+                    'specialty' => $this->pickLang($booking->bookable?->specialty, $lang) ?? $this->tr(['ar' => 'عام', 'fr' => 'Général', 'en' => 'General'], $lang),
                     'service_name' => $serviceName,
                     'visit_type' => $serviceName,
                     'status' => $booking->status_code,

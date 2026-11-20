@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\LikedPartner;
 use App\Models\Partner;
 use App\Models\Profession;
@@ -12,6 +13,7 @@ use Illuminate\Http\Request;
 
 class FeedController extends Controller
 {
+    use ResolvesLocale;
     /**
      * GET /api/v1/patient/feed
      *
@@ -30,6 +32,7 @@ class FeedController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
+        $lang = $this->resolveLang();
 
         // 1. Extract query & filter parameters
         $query = $request->query('query');
@@ -123,21 +126,18 @@ class FeedController extends Controller
 
             $name = $partner->name ?? $partner->user?->full_name ?? $partner->user?->name ?? 'شريك';
 
-            $specialityName = $partner->speciality?->ar
-                ?? $partner->speciality?->fr
+            $specialityName = $this->pickLang($partner->speciality, $lang)
                 ?? $partner->custom_speciality
                 ?? $partner->display_speciality
-                ?? $partner->speciality?->en
-                ?? $partner->profession?->ar
-                ?? $partner->profession?->fr
-                ?? $partner->profession?->en
-                ?? 'أخصائي';
+                ?? $this->pickLang($partner->profession, $lang)
+                ?? $this->tr(['ar' => 'أخصائي', 'fr' => 'Spécialiste', 'en' => 'Specialist'], $lang);
 
             $professionCodeVal = $partner->profession_code ?? 'doctor';
-            $professionLabel = $partner->profession?->ar
-                ?? $partner->profession?->fr
-                ?? $partner->profession?->en
-                ?? ($professionCodeVal === 'pharmacist' ? 'صيدلية' : ($professionCodeVal === 'center' ? 'مركز طبي' : 'طبيب'));
+            $professionLabel = match ($lang) {
+                'fr' => $partner->profession?->fr ?? $partner->profession?->en ?? $partner->profession?->ar,
+                'en' => $partner->profession?->en ?? $partner->profession?->fr ?? $partner->profession?->ar,
+                default => $partner->profession?->ar ?? $partner->profession?->fr ?? $partner->profession?->en,
+            } ?? ($professionCodeVal === 'pharmacist' ? 'صيدلية' : ($professionCodeVal === 'center' ? 'مركز طبي' : 'طبيب'));
             $professionHex = $partner->profession?->hex ?? '#0ea5e9';
 
             $imageUrl = $this->formatImageUrl($partner->user?->image_url);
@@ -166,7 +166,11 @@ class FeedController extends Controller
                 'reviews_count' => 120,
                 'is_liked' => in_array($partner->id, $likedPartnerIds),
                 'location' => [
-                    'wilaya_name' => $partner->wilaya?->ar ?? $partner->wilaya?->fr ?? $partner->city ?? 'الجزائر',
+                    'wilaya_name' => match ($lang) {
+                        'fr' => $partner->wilaya?->fr ?? $partner->wilaya?->en ?? $partner->wilaya?->ar,
+                        'en' => $partner->wilaya?->en ?? $partner->wilaya?->fr ?? $partner->wilaya?->ar,
+                        default => $partner->wilaya?->ar ?? $partner->wilaya?->fr ?? $partner->wilaya?->en,
+                    } ?? $partner->city ?? 'الجزائر',
                     'wilaya_number' => (string) ($partner->wilaya?->code ?? $partner->wilaya_code ?? '16'),
                     'address' => $partner->address ?? $partner->city,
                     'lat' => $partner->lat ? (float) $partner->lat : null,
@@ -187,12 +191,23 @@ class FeedController extends Controller
         }
 
         // 5. Generate counts for filters dynamically based on Professions
+        $lang = strtolower((string) $request->input('lang', 'ar'));
+        if (! in_array($lang, ['ar', 'fr', 'en'], true)) {
+            $lang = 'ar';
+        }
+
+        $allLabel = match ($lang) {
+            'fr' => 'Tous',
+            'en' => 'All',
+            default => 'الكل',
+        };
+
         $professions = Profession::all();
 
         $filters = [
             [
                 'key' => 'all',
-                'label' => 'الكل',
+                'label' => $allLabel,
                 'count' => count($results),
                 'hex' => null,
             ],
@@ -200,7 +215,11 @@ class FeedController extends Controller
 
         foreach ($professions as $prof) {
             $code = $prof->code;
-            $label = $prof->ar ?? $prof->fr ?? $prof->en ?? $code;
+            $label = match ($lang) {
+                'fr' => $prof->fr ?? $prof->en ?? $prof->ar ?? $code,
+                'en' => $prof->en ?? $prof->fr ?? $prof->ar ?? $code,
+                default => $prof->ar ?? $prof->fr ?? $prof->en ?? $code,
+            };
             $count = count(array_filter($results, fn ($i) => ($i['profession']['code'] ?? '') === $code));
 
             $filters[] = [

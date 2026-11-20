@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Booking;
 use App\Models\Partner;
 use App\Models\PartnerSchedule;
@@ -17,6 +18,7 @@ use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
+    use ResolvesLocale;
     public function __construct(
         protected BookingNotificationService $bookingNotificationService
     ) {}
@@ -516,13 +518,21 @@ class BookingController extends Controller
 
         if ($booking->status_code === 'confirmed') {
             return response()->json([
-                'message' => 'لا يمكن تعديل موعد تم تأكيده بالفعل، يرجى التواصل مع العيادة.',
+                'message' => $this->tr([
+                'ar' => 'لا يمكن تعديل موعد تم تأكيده بالفعل، يرجى التواصل مع العيادة.',
+                'fr' => 'Impossible de modifier un rendez-vous déjà confirmé, veuillez contacter la clinique.',
+                'en' => 'Cannot modify an already confirmed appointment, please contact the clinic.',
+            ], $this->resolveLang()),
             ], 422);
         }
 
         if (in_array($booking->status_code, ['completed', 'cancelled', 'no_show'])) {
             return response()->json([
-                'message' => 'لا يمكن تعديل موعد منتهي أو ملغى.',
+                'message' => $this->tr([
+                'ar' => 'لا يمكن تعديل موعد منتهي أو ملغى.',
+                'fr' => 'Impossible de modifier un rendez-vous terminé ou annulé.',
+                'en' => 'Cannot modify a completed or cancelled appointment.',
+            ], $this->resolveLang()),
             ], 422);
         }
 
@@ -573,7 +583,11 @@ class BookingController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'تم تعديل وقت الموعد بنجاح.',
+            'message' => $this->tr([
+                'ar' => 'تم تعديل وقت الموعد بنجاح.',
+                'fr' => 'Horaire du rendez-vous modifié avec succès.',
+                'en' => 'Appointment time updated successfully.',
+            ], $this->resolveLang()),
             'booking' => $booking->formatForPatient(true),
         ]);
     }

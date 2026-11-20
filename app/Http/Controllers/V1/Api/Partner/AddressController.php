@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Partner;
 use App\Models\Wilaya;
 use Illuminate\Http\JsonResponse;
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rule;
 
 class AddressController extends Controller
 {
+    use ResolvesLocale;
     /**
      * Show address details for authenticated partner and list of wilayas.
      */
@@ -31,10 +33,7 @@ class AddressController extends Controller
             return [
                 'code' => $w->code,
                 'number' => $w->number,
-                'label' => $w->ar ?? $w->en ?? $w->code,
-                'ar' => $w->ar,
-                'en' => $w->en,
-                'fr' => $w->fr,
+                'label' => $this->pickLang($w, $this->resolveLang(request()), $w->code),
             ];
         });
 
@@ -59,7 +58,7 @@ class AddressController extends Controller
                 'address' => $provider->address ?? '',
                 'city' => $provider->city ?? '',
                 'wilaya_code' => $provider->wilaya_code,
-                'wilaya_name' => $provider->wilaya?->ar ?? $provider->wilaya?->en ?? null,
+                'wilaya_name' => $this->pickLang($provider->wilaya, $this->resolveLang(request())),
                 'lat' => $provider->lat ? (float) $provider->lat : null,
                 'lng' => $provider->lng ? (float) $provider->lng : null,
             ],
@@ -115,7 +114,7 @@ class AddressController extends Controller
                 'address' => $provider->address,
                 'city' => $provider->city,
                 'wilaya_code' => $provider->wilaya_code,
-                'wilaya_name' => $provider->wilaya?->ar ?? $provider->wilaya?->en ?? null,
+                'wilaya_name' => $this->pickLang($provider->wilaya, $this->resolveLang(request())),
                 'lat' => $provider->lat ? (float) $provider->lat : null,
                 'lng' => $provider->lng ? (float) $provider->lng : null,
             ],

@@ -45,21 +45,15 @@ export type CatalogInclude =
  * ```json
  * {
  *   "code": "doctor",
- *   "en": "Doctor",
- *   "fr": "Médecin",
- *   "ar": "طبيب",
+ *   "label": "Doctor",
  *   "source": "partner_type"
  * }
  * ```
  */
 export interface RegisteryTypeItem {
     code: string;
-    en: string;
-    fr: string;
-    ar: string;
+    label: string;
     source: 'user_role' | 'partner_type';
-    created_at?: string;
-    updated_at?: string;
 }
 
 /**
@@ -79,11 +73,7 @@ export interface RegisteryTypeItem {
 export interface SpecialityItem {
     code: string;
     profession_code?: string | null;
-    en: string;
-    fr: string;
-    ar: string;
-    created_at?: string;
-    updated_at?: string;
+    label: string;
 }
 
 /**
@@ -93,9 +83,7 @@ export interface SpecialityItem {
  * ```json
  * {
  *   "code": "doctor",
- *   "en": "Doctor",
- *   "fr": "Médecin",
- *   "ar": "طبيب",
+ *   "label": "Doctor",
  *   "hex": "#0ea5e9",
  *   "specialities": [ ... ]
  * }
@@ -103,13 +91,9 @@ export interface SpecialityItem {
  */
 export interface ProfessionItem {
     code: string;
-    en: string;
-    fr: string;
-    ar: string;
+    label: string;
     hex?: string | null;
     specialities?: SpecialityItem[];
-    created_at?: string;
-    updated_at?: string;
 }
 
 /**
@@ -127,11 +111,7 @@ export interface ProfessionItem {
  */
 export interface PartnerTypeItem {
     code: string;
-    en: string;
-    fr: string;
-    ar: string;
-    created_at?: string;
-    updated_at?: string;
+    label: string;
 }
 
 /**
@@ -149,11 +129,7 @@ export interface PartnerTypeItem {
  */
 export interface CenterCatalogItem {
     code: string;
-    en: string;
-    fr: string;
-    ar: string;
-    created_at?: string;
-    updated_at?: string;
+    label: string;
 }
 
 /**
@@ -171,11 +147,7 @@ export interface CenterCatalogItem {
  */
 export interface ContactPlatform {
     code: string;
-    en: string;
-    fr: string;
-    ar: string;
-    created_at?: string;
-    updated_at?: string;
+    label: string;
 }
 
 /**
@@ -195,11 +167,7 @@ export interface ContactPlatform {
 export interface ServiceCatalogItem {
     code: string;
     source?: string | null;
-    en: string;
-    fr: string;
-    ar: string;
-    created_at?: string;
-    updated_at?: string;
+    label: string;
 }
 
 /**
@@ -226,8 +194,6 @@ export interface Wilaya {
     ar?: string | null;
     name_ar?: string | null;
     name_en?: string | null;
-    created_at?: string;
-    updated_at?: string;
 }
 
 /**
@@ -245,11 +211,7 @@ export interface Wilaya {
  */
 export interface StatusItem {
     code: string;
-    en: string;
-    fr: string;
-    ar: string;
-    created_at?: string;
-    updated_at?: string;
+    label: string;
 }
 
 /**
@@ -267,11 +229,7 @@ export interface StatusItem {
  */
 export interface UserRoleItem {
     code: string;
-    en: string;
-    fr: string;
-    ar: string;
-    created_at?: string;
-    updated_at?: string;
+    label: string;
 }
 
 /**
@@ -299,8 +257,6 @@ export interface PartnerServiceItem {
     price?: number | string | null;
     duration_minutes?: number | null;
     is_active: boolean;
-    created_at?: string;
-    updated_at?: string;
 }
 
 /**

@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { api, AUTH_TOKEN_STORAGE_KEY, setApiToken } from '@/utils/api-client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AuthUser } from './register.api';
 
 // ─────────────────────────────────────────────
 // Types
@@ -14,10 +13,10 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
+    success: boolean;
     message: string;
     token_type: 'Bearer';
     access_token: string;
-    user: AuthUser;
 }
 
 // ─────────────────────────────────────────────

@@ -144,6 +144,11 @@ class RegisterController extends Controller
             );
         }
 
-        return response()->json($user->formatAuthResponse($token, 'Registration successful'), 201);
+        return response()->json([
+            'success' => true,
+            'message' => 'Registration successful',
+            'token_type' => 'Bearer',
+            'access_token' => $token,
+        ], 201);
     }
 }

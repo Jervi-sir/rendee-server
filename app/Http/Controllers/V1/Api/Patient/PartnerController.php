@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\V1\Api\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Partner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PartnerController extends Controller
 {
+    use ResolvesLocale;
     /**
      * GET /api/v1/patient/partners/{id}
      */
@@ -33,18 +35,18 @@ class PartnerController extends Controller
 
         $displayName = $partner->name ?? $partner->user?->full_name ?? $partner->user?->name ?? 'شريك';
         $professionCode = $partner->profession_code ?? 'doctor';
-        $professionLabel = $partner->profession?->ar
-            ?? $partner->profession?->fr
-            ?? $partner->profession?->en
+        $lang = $this->resolveLang();
+        $professionLabel = $this->pickLang($partner->profession, $lang)
             ?? match ($professionCode) {
-                'center' => 'مركز طبي',
-                'pharmacy', 'pharmacist' => 'صيدلية',
-                default => 'طبيب / أخصائي',
+                'center' => $this->tr(['ar' => 'مركز طبي', 'fr' => 'Centre médical', 'en' => 'Medical Center'], $lang),
+                'pharmacy', 'pharmacist' => $this->tr(['ar' => 'صيدلية', 'fr' => 'Pharmacie', 'en' => 'Pharmacy'], $lang),
+                default => $this->tr(['ar' => 'طبيب / أخصائي', 'fr' => 'Médecin / Spécialiste', 'en' => 'Doctor / Specialist'], $lang),
             };
 
         // Location
-        $communeLabel = $partner->commune?->ar ?? $partner->commune?->fr ?? $partner->commune?->en ?? $partner->city;
-        $locationLabel = implode(', ', array_filter([$partner->address, $communeLabel, $partner->wilaya?->ar ?? $partner->wilaya?->fr])) ?: 'الجزائر';
+        $communeLabel = $this->pickLang($partner->commune, $lang) ?? $partner->city;
+        $wilayaLabel = $this->pickLang($partner->wilaya, $lang);
+        $locationLabel = implode(', ', array_filter([$partner->address, $communeLabel, $wilayaLabel])) ?: $this->tr(['ar' => 'الجزائر', 'fr' => 'Algérie', 'en' => 'Algeria'], $lang);
         $lat = $partner->lat !== null ? (float) $partner->lat : null;
         $lng = $partner->lng !== null ? (float) $partner->lng : null;
 
@@ -67,12 +69,12 @@ class PartnerController extends Controller
         })->filter(fn ($c) => ! empty($c['value']))->values()->toArray();
 
         // Services
-        $services = $partner->services->map(function ($service, $index) {
+        $services = $partner->services->map(function ($service, $index) use ($lang) {
             return [
                 'id' => (int) ($service->id ?? ($index + 1)),
                 'service_catalog_code' => $service->service_catalog_code,
-                'title' => $service->catalog?->ar ?? $service->catalog?->en ?? $service->name ?? 'خدمة طبية',
-                'label' => $service->description ?? $service->catalog?->en ?? 'خدمة متخصصة',
+                'title' => $this->pickLang($service->catalog, $lang) ?? $service->name ?? $this->tr(['ar' => 'خدمة طبية', 'fr' => 'Service médical', 'en' => 'Medical service'], $lang),
+                'label' => $service->description ?? $this->pickLang($service->catalog, $lang) ?? $this->tr(['ar' => 'خدمة متخصصة', 'fr' => 'Service spécialisé', 'en' => 'Specialized service'], $lang),
                 'price' => (string) ($service->price ?? '1500'),
                 'duration_minutes' => (int) ($service->duration_minutes ?? 30),
             ];
@@ -84,22 +86,22 @@ class PartnerController extends Controller
 
         // Scheduel
         $daysMap = [
-            0 => 'الأحد',
-            1 => 'الاثنين',
-            2 => 'الثلاثاء',
-            3 => 'الأربعاء',
-            4 => 'الخميس',
-            5 => 'الجمعة',
-            6 => 'السبت',
+            0 => $this->tr(['ar' => 'الأحد', 'fr' => 'Dimanche', 'en' => 'Sunday'], $lang),
+            1 => $this->tr(['ar' => 'الاثنين', 'fr' => 'Lundi', 'en' => 'Monday'], $lang),
+            2 => $this->tr(['ar' => 'الثلاثاء', 'fr' => 'Mardi', 'en' => 'Tuesday'], $lang),
+            3 => $this->tr(['ar' => 'الأربعاء', 'fr' => 'Mercredi', 'en' => 'Wednesday'], $lang),
+            4 => $this->tr(['ar' => 'الخميس', 'fr' => 'Jeudi', 'en' => 'Thursday'], $lang),
+            5 => $this->tr(['ar' => 'الجمعة', 'fr' => 'Vendredi', 'en' => 'Friday'], $lang),
+            6 => $this->tr(['ar' => 'السبت', 'fr' => 'Samedi', 'en' => 'Saturday'], $lang),
         ];
 
-        $scheduel = $partner->schedules->map(function ($sch) use ($daysMap) {
-            $dayName = $daysMap[$sch->day_of_week] ?? ('اليوم '.$sch->day_of_week);
+        $scheduel = $partner->schedules->map(function ($sch) use ($daysMap, $lang) {
+            $dayName = $daysMap[$sch->day_of_week] ?? ($this->tr(['ar' => 'اليوم ', 'fr' => 'Jour ', 'en' => 'Day '], $lang).$sch->day_of_week);
 
             if (! $sch->is_active) {
                 return [
                     'day' => $dayName,
-                    'hour_range' => 'مغلق',
+                    'hour_range' => $this->tr(['ar' => 'مغلق', 'fr' => 'Fermé', 'en' => 'Closed'], $lang),
                     'is_open' => false,
                 ];
             }
@@ -133,16 +135,17 @@ class PartnerController extends Controller
 
         // Certificates
         $certificates = [
-            ['name' => 'شهادة الاعتماد الطبي', 'type' => 'طبي'],
+            [
+                'name' => $this->tr(['ar' => 'شهادة الاعتماد الطبي', 'fr' => "Certificat d'agrément médical", 'en' => 'Medical Accreditation Certificate'], $lang),
+                'type' => $this->tr(['ar' => 'طبي', 'fr' => 'Médical', 'en' => 'Medical'], $lang),
+            ],
         ];
 
         $imageUrl = $this->formatImageUrl($partner->user?->image_url);
 
-        $specialityLabel = $partner->speciality?->ar
-            ?? $partner->speciality?->fr
+        $specialityLabel = $this->pickLang($partner->speciality, $lang)
             ?? $partner->custom_speciality
             ?? $partner->display_speciality
-            ?? $partner->speciality?->en
             ?? $professionLabel;
 
         $specialityCode = $partner->speciality_code ?? ($partner->custom_speciality ? 'custom' : null);
@@ -154,7 +157,7 @@ class PartnerController extends Controller
             'profile_pic' => $imageUrl,
             'avatar' => $imageUrl,
             'image' => $imageUrl,
-            'bio' => $partner->bio ?? 'لا يوجد وصف حالياً.',
+            'bio' => $partner->bio ?? $this->tr(['ar' => 'لا يوجد وصف حالياً.', 'fr' => 'Aucune description disponible.', 'en' => 'No description available.'], $lang),
             'phone_numbers' => $phoneNumbers,
             'location' => [
                 'label' => $locationLabel,
@@ -162,7 +165,7 @@ class PartnerController extends Controller
                 'city' => $partner->city ?? $communeLabel,
                 'commune_id' => $partner->commune_id,
                 'commune_code' => $partner->commune?->code,
-                'wilaya' => $partner->wilaya?->ar ?? $partner->wilaya?->fr ?? null,
+                'wilaya' => $wilayaLabel,
                 'wilaya_code' => $partner->wilaya_code,
                 'lat' => $lat,
                 'lng' => $lng,

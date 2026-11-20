@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Booking;
 use App\Models\BookingHistory;
 use App\Models\Partner;
@@ -15,6 +16,7 @@ use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
+    use ResolvesLocale;
     public function __construct(
         protected BookingNotificationService $bookingNotificationService
     ) {}
@@ -36,11 +38,12 @@ class BookingController extends Controller
         }
 
         if (! $partner) {
+            $lang = $this->resolveLang($request);
             return response()->json([
                 'tabs' => [
-                    ['key' => 'pending', 'label' => 'قيد الانتظار', 'count' => 0],
-                    ['key' => 'confirmed', 'label' => 'مؤكدة', 'count' => 0],
-                    ['key' => 'previous', 'label' => 'سابقة', 'count' => 0],
+                    ['key' => 'pending', 'label' => $this->tr(['ar' => 'قيد الانتظار', 'fr' => 'En attente', 'en' => 'Pending'], $lang), 'count' => 0],
+                    ['key' => 'confirmed', 'label' => $this->tr(['ar' => 'مؤكدة', 'fr' => 'Confirmés', 'en' => 'Confirmed'], $lang), 'count' => 0],
+                    ['key' => 'previous', 'label' => $this->tr(['ar' => 'سابقة', 'fr' => 'Précédents', 'en' => 'Previous'], $lang), 'count' => 0],
                 ],
                 'appointments' => [],
             ]);
@@ -84,20 +87,18 @@ class BookingController extends Controller
                 ->orderBy('booking_time', 'asc');
         }
 
+        $lang = $this->resolveLang($request);
         $bookings = $query->get();
 
         $appointments = [];
         foreach ($bookings as $booking) {
-            $statusLabel = 'مؤكد';
-            if ($booking->status_code === 'pending') {
-                $statusLabel = 'قيد الانتظار';
-            } elseif ($booking->status_code === 'cancelled') {
-                $statusLabel = 'ملغي';
-            } elseif ($booking->status_code === 'completed') {
-                $statusLabel = 'مكتمل';
-            } elseif ($booking->status_code === 'no_show') {
-                $statusLabel = 'لم يحضر';
-            }
+            $statusLabel = match ($booking->status_code) {
+                'pending' => $this->tr(['ar' => 'قيد الانتظار', 'fr' => 'En attente', 'en' => 'Pending'], $lang),
+                'cancelled' => $this->tr(['ar' => 'ملغي', 'fr' => 'Annulé', 'en' => 'Cancelled'], $lang),
+                'completed' => $this->tr(['ar' => 'مكتمل', 'fr' => 'Terminé', 'en' => 'Completed'], $lang),
+                'no_show' => $this->tr(['ar' => 'لم يحضر', 'fr' => 'Absent', 'en' => 'No show'], $lang),
+                default => $this->tr(['ar' => 'مؤكد', 'fr' => 'Confirmé', 'en' => 'Confirmed'], $lang),
+            };
 
             $appointments[] = [
                 'id' => $booking->id,

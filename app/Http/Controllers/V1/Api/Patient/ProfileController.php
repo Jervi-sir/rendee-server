@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Patient;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Commune;
 use App\Models\Patient;
 use App\Models\User;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
+    use ResolvesLocale;
     /**
      * GET /api/v1/patient/profile
      *

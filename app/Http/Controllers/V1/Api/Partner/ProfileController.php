@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\V1\Api\Partner;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\V1\Api\Concerns\ResolvesLocale;
 use App\Models\Commune;
 use App\Models\Partner;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
+    use ResolvesLocale;
     public function preview(Request $request): JsonResponse
     {
         $user = Auth::user();
@@ -28,14 +30,13 @@ class ProfileController extends Controller
             $partner = Partner::with(['profession', 'speciality'])->first();
         }
 
-        $specialityName = $partner?->display_speciality
-            ?? $partner?->speciality?->ar
-            ?? $partner?->speciality?->en
+        $lang = $this->resolveLang(request());
+
+        $specialityName = $this->pickLang($partner?->speciality, $lang)
+            ?? $partner?->display_speciality
             ?? '';
 
-        $partnerTypeName = $partner?->profession?->ar
-            ?? $partner?->profession?->fr
-            ?? $partner?->profession?->en
+        $partnerTypeName = $this->pickLang($partner?->profession, $lang)
             ?? $partner?->profession_code
             ?? '';
 
@@ -102,7 +103,8 @@ class ProfileController extends Controller
             'contacts.platform',
         ]);
 
-        $communeLabel = $partner->commune?->ar ?? $partner->commune?->fr ?? $partner->commune?->en ?? $partner->city;
+        $lang = $this->resolveLang();
+        $communeLabel = $this->pickLang($partner->commune, $lang) ?? $partner->city;
 
         $profileData = [
             'id' => $user->id,
@@ -115,10 +117,10 @@ class ProfileController extends Controller
             'profile_completed' => (bool) $user->profile_completed,
 
             'profession_code' => $partner->profession_code,
-            'profession_label' => $partner->profession?->ar ?? $partner->profession?->fr ?? $partner->profession?->en ?? 'أخصائي',
+            'profession_label' => $this->pickLang($partner->profession, $lang) ?? $this->tr(['ar' => 'أخصائي', 'fr' => 'Spécialiste', 'en' => 'Specialist'], $lang),
             'speciality_code' => $partner->speciality_code,
             'custom_speciality' => $partner->custom_speciality,
-            'specialty' => $partner->display_speciality ?? 'عام',
+            'specialty' => $this->pickLang($partner->speciality, $lang) ?? $partner->display_speciality ?? $this->tr(['ar' => 'عام', 'fr' => 'Général', 'en' => 'General'], $lang),
             'license_number' => $partner->license_number,
             'years_experience' => (string) ($partner->years_experience ?? ''),
             'bio' => $partner->bio,
@@ -131,8 +133,6 @@ class ProfileController extends Controller
             'commune_name' => $communeLabel,
             'wilaya_code' => $partner->wilaya_code,
             'wilaya' => $partner->wilaya?->ar ?? $partner->wilaya?->en ?? null,
-            'lat' => $partner->lat ? (float) $partner->lat : null,
-            'lng' => $partner->lng ? (float) $partner->lng : null,
             'lat' => $partner->lat ? (float) $partner->lat : null,
             'lng' => $partner->lng ? (float) $partner->lng : null,
             'emergency_24_7' => (bool) $partner->emergency_24_7,
@@ -185,8 +185,6 @@ class ProfileController extends Controller
             'custom_speciality' => ['nullable', 'string', 'max:255'],
             'specialty_id' => ['nullable', 'string'],
             'emergency_24_7' => ['nullable', 'boolean'],
-            'lat' => ['nullable', 'numeric'],
-            'lng' => ['nullable', 'numeric'],
             'lat' => ['nullable', 'numeric'],
             'lng' => ['nullable', 'numeric'],
             'is_available' => ['nullable', 'boolean'],

@@ -123,7 +123,7 @@ class User extends Authenticatable implements PasskeyUser
     {
         $this->loadProfileRelations();
 
-        return array_filter([
+        $data = [
             'id' => $this->id,
             'name' => $this->name,
             'full_name' => $this->full_name,
@@ -139,7 +139,49 @@ class User extends Authenticatable implements PasskeyUser
                 'fr' => $this->userRole->fr,
                 'ar' => $this->userRole->ar,
             ] : null,
-        ], fn ($value) => $value !== null);
+        ];
+
+        if ($this->user_role_code === 'partner' && $this->partner) {
+            $p = $this->partner;
+            $data['partner'] = array_filter([
+                'id' => $p->id,
+                'name' => $p->name,
+                'profession_code' => $p->profession_code,
+                'profession' => $p->profession ? [
+                    'code' => $p->profession->code,
+                    'en' => $p->profession->en,
+                    'fr' => $p->profession->fr,
+                    'ar' => $p->profession->ar,
+                ] : null,
+                'speciality' => $p->speciality,
+                'speciality_code' => $p->speciality_code,
+                'license_number' => $p->license_number,
+                'phone' => $p->phone,
+                'wilaya' => $p->wilaya,
+                'wilaya_code' => $p->wilaya_code,
+                'commune' => $p->commune,
+                'city' => $p->city,
+                'address' => $p->address,
+                'bio' => $p->bio,
+                'is_available' => (bool) $p->is_available,
+                'is_active' => (bool) $p->is_active,
+                'is_verified' => (bool) $p->is_verified,
+            ], fn ($value) => $value !== null);
+        } elseif ($this->user_role_code === 'patient' && $this->patient) {
+            $pt = $this->patient;
+            $data['patient'] = array_filter([
+                'id' => $pt->id,
+                'date_of_birth' => $pt->date_of_birth,
+                'gender' => $pt->gender,
+                'blood_type' => $pt->blood_type,
+                'wilaya' => $pt->wilaya,
+                'wilaya_code' => $pt->wilaya_code,
+                'commune' => $pt->commune,
+                'address' => $pt->address,
+            ], fn ($value) => $value !== null);
+        }
+
+        return array_filter($data, fn ($value) => $value !== null);
     }
 
     /**

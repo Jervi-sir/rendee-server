@@ -13,6 +13,56 @@ use Illuminate\Validation\ValidationException;
 
 class ForgotPasswordController extends Controller
 {
+    private function resolveLang(Request $request): string
+    {
+        $lang = strtolower(substr((string) ($request->input('lang') ?? $request->header('Accept-Language', 'ar')), 0, 2));
+
+        return in_array($lang, ['ar', 'fr', 'en'], true) ? $lang : 'ar';
+    }
+
+    private function msg(string $key, string $lang): string
+    {
+        $messages = [
+            'account_not_found' => [
+                'ar' => 'لم يتم العثور على أي حساب مرتبط برقم الهاتف أو البريد الإلكتروني المدخل.',
+                'fr' => 'Aucun compte trouvé avec ce numéro de téléphone ou cet e-mail.',
+                'en' => 'No account found with the provided phone number or email.',
+            ],
+            'otp_sent' => [
+                'ar' => 'تم إرسال رمز التحقق بنجاح.',
+                'fr' => 'Code de vérification envoyé avec succès.',
+                'en' => 'Verification code sent successfully.',
+            ],
+            'user_not_found' => [
+                'ar' => 'المستخدم غير موجود.',
+                'fr' => 'Utilisateur introuvable.',
+                'en' => 'User not found.',
+            ],
+            'otp_invalid' => [
+                'ar' => 'رمز التحقق غير صحيح أو انتهت صلاحيته.',
+                'fr' => 'Le code de vérification est invalide ou a expiré.',
+                'en' => 'The verification code is invalid or has expired.',
+            ],
+            'otp_verified' => [
+                'ar' => 'تم التحقق من الرمز بنجاح.',
+                'fr' => 'Code vérifié avec succès.',
+                'en' => 'Code verified successfully.',
+            ],
+            'reset_expired' => [
+                'ar' => 'انتهت صلاحية جلسة إعادة تعيين كلمة المرور، يرجى إعادة المحاولة.',
+                'fr' => 'La session de réinitialisation a expiré, veuillez réessayer.',
+                'en' => 'Password reset session expired, please try again.',
+            ],
+            'password_reset' => [
+                'ar' => 'تمت إعادة تعيين كلمة المرور بنجاح.',
+                'fr' => 'Mot de passe réinitialisé avec succès.',
+                'en' => 'Password reset successfully.',
+            ],
+        ];
+
+        return $messages[$key][$lang] ?? $messages[$key]['ar'];
+    }
+
     /**
      * Step 1: Send OTP code to email or phone number.
      * POST /api/v1/auth/forgot-password/send-otp
@@ -24,6 +74,7 @@ class ForgotPasswordController extends Controller
      */
     public function sendOtp(Request $request): JsonResponse
     {
+        $lang = $this->resolveLang($request);
         $validated = $request->validate([
             'identifier' => ['required', 'string'],
         ]);
@@ -45,7 +96,7 @@ class ForgotPasswordController extends Controller
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'identifier' => ['لم يتم العثور على أي حساب مرتبط برقم الهاتف أو البريد الإلكتروني المدخل.'],
+                'identifier' => [$this->msg('account_not_found', $lang)],
             ]);
         }
 
@@ -62,7 +113,7 @@ class ForgotPasswordController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'تم إرسال رمز التحقق بنجاح.',
+            'message' => $this->msg('otp_sent', $lang),
             'debug_otp' => app()->environment('local', 'testing') ? $otpCode : null,
             'identifier' => $identifier,
         ]);
@@ -80,6 +131,7 @@ class ForgotPasswordController extends Controller
      */
     public function verifyOtp(Request $request): JsonResponse
     {
+        $lang = $this->resolveLang($request);
         $validated = $request->validate([
             'identifier' => ['required', 'string'],
             'otp' => ['required', 'string'],
@@ -101,7 +153,7 @@ class ForgotPasswordController extends Controller
 
         if (! $user) {
             throw ValidationException::withMessages([
-                'identifier' => ['المستخدم غير موجود.'],
+                'identifier' => [$this->msg('user_not_found', $lang)],
             ]);
         }
 
@@ -110,7 +162,7 @@ class ForgotPasswordController extends Controller
 
         if (! $cachedData || $cachedData['otp'] !== trim($validated['otp'])) {
             throw ValidationException::withMessages([
-                'otp' => ['رمز التحقق غير صحيح أو انتهت صلاحيته.'],
+                'otp' => [$this->msg('otp_invalid', $lang)],
             ]);
         }
 
@@ -126,7 +178,7 @@ class ForgotPasswordController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'تم التحقق من الرمز بنجاح.',
+            'message' => $this->msg('otp_verified', $lang),
             'reset_token' => $resetToken,
         ]);
     }
@@ -144,6 +196,7 @@ class ForgotPasswordController extends Controller
      */
     public function resetPassword(Request $request): JsonResponse
     {
+        $lang = $this->resolveLang($request);
         $validated = $request->validate([
             'reset_token' => ['required', 'string'],
             'new_password' => ['required', 'string', 'confirmed', Password::min(6)],
@@ -154,7 +207,7 @@ class ForgotPasswordController extends Controller
 
         if (! $cachedData || empty($cachedData['user_id'])) {
             throw ValidationException::withMessages([
-                'reset_token' => ['انتهت صلاحية جلسة إعادة تعيين كلمة المرور، يرجى إعادة المحاولة.'],
+                'reset_token' => [$this->msg('reset_expired', $lang)],
             ]);
         }
 
@@ -162,7 +215,7 @@ class ForgotPasswordController extends Controller
         $user = User::find($cachedData['user_id']);
         if (! $user) {
             throw ValidationException::withMessages([
-                'reset_token' => ['المستخدم غير موجود.'],
+                'reset_token' => [$this->msg('user_not_found', $lang)],
             ]);
         }
 
@@ -177,7 +230,7 @@ class ForgotPasswordController extends Controller
         $token = $user->createToken('linked-app')->plainTextToken;
 
         return response()->json(
-            $user->formatAuthResponse($token, 'تمت إعادة تعيين كلمة المرور بنجاح.')
+            $user->formatAuthResponse($token, $this->msg('password_reset', $lang))
         );
     }
 }
