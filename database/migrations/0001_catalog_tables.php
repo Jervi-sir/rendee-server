@@ -44,24 +44,6 @@ return new class extends Migration
             $table->string('ar')->nullable();
             $table->timestamps();
         });
-
-        Schema::create('statuses', function (Blueprint $table) {
-            $table->string('code')->primary();
-            $table->string('en')->nullable();
-            $table->string('fr')->nullable();
-            $table->string('ar')->nullable();
-            $table->timestamps();
-        });
-
-        Schema::create('service_catalogs', function (Blueprint $table) {
-            $table->string('code')->primary();
-            $table->string('source')->nullable();
-            $table->string('en')->nullable();
-            $table->string('fr')->nullable();
-            $table->string('ar')->nullable();
-            $table->timestamps();
-        });
-
     }
 
     /**
@@ -69,7 +51,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('service_catalogs');
         Schema::dropIfExists('statuses');
         Schema::dropIfExists('contact_platforms');
         Schema::dropIfExists('communes');

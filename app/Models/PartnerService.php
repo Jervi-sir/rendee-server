@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'partner_id',
-    'service_catalog_code',
+    'partner_service_category_code',
     'name',
     'description',
     'price',
@@ -31,13 +31,9 @@ class PartnerService extends Model
         return $this->belongsTo(Partner::class);
     }
 
-    public function catalog(): BelongsTo
-    {
-        return $this->belongsTo(ServiceCatalog::class, 'service_catalog_code', 'code');
-    }
 
-    public function serviceCatalog(): BelongsTo
+    public function partnerServiceCategory(): BelongsTo
     {
-        return $this->catalog();
+        return $this->belongsTo(PartnerServiceCategory::class, 'partner_service_category_code', 'code');
     }
 }

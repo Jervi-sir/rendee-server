@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,9 +20,11 @@ class BookingHistory extends Model
         return $this->belongsTo(Booking::class);
     }
 
-    public function status(): BelongsTo
+    protected function casts(): array
     {
-        return $this->belongsTo(Status::class, 'status_code', 'code');
+        return [
+            'status_code' => BookingStatus::class,
+        ];
     }
 
     public function changedBy(): BelongsTo

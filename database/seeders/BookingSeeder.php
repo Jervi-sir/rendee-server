@@ -2,11 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\BookingHistory;
 use App\Models\Partner;
+use App\Models\PartnerPatientNote;
 use App\Models\Patient;
-use App\Models\Status;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -21,19 +22,25 @@ class BookingSeeder extends Seeder
     {
         $patients = Patient::with('user')->get();
         $partners = Partner::with(['services', 'schedules'])->get();
-        $statuses = Status::all();
         $allUsers = User::all();
 
         if ($patients->isEmpty() || $partners->isEmpty()) {
             return;
         }
 
-        $statusList = ['pending', 'confirmed', 'completed', 'cancelled', 'rescheduled'];
+        $statusList = [
+            BookingStatus::PENDING,
+            BookingStatus::CONFIRMED,
+            BookingStatus::COMPLETED,
+            BookingStatus::CANCELLED,
+            BookingStatus::RESCHEDULED,
+        ];
 
         for ($i = 1; $i <= 20; $i++) {
             $patient = $patients->random();
             $partner = $partners->random();
-            $statusCode = fake()->randomElement($statusList);
+            /** @var BookingStatus $status */
+            $status = fake()->randomElement($statusList);
             $service = $partner->services->isNotEmpty() ? $partner->services->random() : null;
             $schedule = $partner->schedules->where('is_active', true)->first();
 
@@ -50,30 +57,37 @@ class BookingSeeder extends Seeder
                 'patient_phone' => $patient->user?->phone_number ?? ('05'.fake()->numerify('########')),
                 'booking_date' => $bookingDate,
                 'booking_time' => $bookingTime,
-                'status_code' => $statusCode,
-                'is_center' => false,
-                'proposed_date' => $statusCode === 'rescheduled' ? Carbon::parse($bookingDate)->addDays(2)->format('Y-m-d') : null,
-                'proposed_time' => $statusCode === 'rescheduled' ? '11:00:00' : null,
-                'has_pending_proposal' => $statusCode === 'rescheduled',
+                'status_code' => $status,
+                'proposed_date' => $status === BookingStatus::RESCHEDULED ? Carbon::parse($bookingDate)->addDays(2)->format('Y-m-d') : null,
+                'proposed_time' => $status === BookingStatus::RESCHEDULED ? '11:00:00' : null,
+                'has_pending_proposal' => $status === BookingStatus::RESCHEDULED,
                 'notes' => fake()->boolean(40) ? 'Consultation médicale de suivi.' : null,
             ]);
 
-            // 2. Booking Histories (Isolated)
-            // Initial creation history
             BookingHistory::create([
                 'booking_id' => $booking->id,
-                'status_code' => 'pending',
+                'status_code' => BookingStatus::PENDING,
                 'notes' => 'Rendez-vous créé par le patient.',
                 'changed_by' => $patient->user_id,
             ]);
 
-            // Current status history if progressed
-            if ($statusCode !== 'pending') {
+            if ($status !== BookingStatus::PENDING) {
                 BookingHistory::create([
                     'booking_id' => $booking->id,
-                    'status_code' => $statusCode,
-                    'notes' => 'Statut mis à jour: '.$statusCode,
+                    'status_code' => $status,
+                    'notes' => 'Statut mis à jour: '.$status->value,
                     'changed_by' => $allUsers->isNotEmpty() ? $allUsers->random()->id : $partner->user_id,
+                ]);
+            }
+
+            if ($status === BookingStatus::COMPLETED && fake()->boolean(60)) {
+                PartnerPatientNote::create([
+                    'partner_id' => $partner->id,
+                    'patient_id' => $patient->id,
+                    'booking_id' => $booking->id,
+                    'title' => 'Compte rendu de consultation',
+                    'content' => 'Patient examiné. État général stable, traitement prescrit pour 7 jours.',
+                    'is_private' => fake()->boolean(50),
                 ]);
             }
         }

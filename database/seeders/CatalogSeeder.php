@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ContactPlatform;
-use App\Models\ServiceCatalog;
-use App\Models\Status;
 use App\Models\Wilaya;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -100,38 +98,6 @@ class CatalogSeeder extends Seeder
 
         foreach ($contactPlatforms as $data) {
             ContactPlatform::updateOrCreate(['code' => $data['code']], $data);
-        }
-
-        // 3. Statuses
-        $statuses = [
-            ['code' => 'pending', 'en' => 'Pending', 'fr' => 'En attente', 'ar' => 'قيد الانتظار'],
-            ['code' => 'confirmed', 'en' => 'Confirmed', 'fr' => 'Confirmé', 'ar' => 'مؤكد'],
-            ['code' => 'in_progress', 'en' => 'In Progress', 'fr' => 'En cours', 'ar' => 'جاري الموعد'],
-            ['code' => 'completed', 'en' => 'Completed', 'fr' => 'Terminé', 'ar' => 'مكتمل'],
-            ['code' => 'cancelled', 'en' => 'Cancelled', 'fr' => 'Annulé', 'ar' => 'ملغى'],
-            ['code' => 'rescheduled', 'en' => 'Rescheduled', 'fr' => 'Reporté', 'ar' => 'مؤجل'],
-            ['code' => 'no_show', 'en' => 'No Show', 'fr' => 'Absent', 'ar' => 'لم يحضر'],
-        ];
-
-        foreach ($statuses as $data) {
-            Status::updateOrCreate(['code' => $data['code']], $data);
-        }
-
-        // 4. Service Catalogs
-        $serviceCatalogs = [
-            ['code' => 'consultation', 'source' => 'doctor', 'en' => 'General Consultation', 'fr' => 'Consultation Générale', 'ar' => 'استشارة طبية'],
-            ['code' => 'specialist_consultation', 'source' => 'doctor', 'en' => 'Specialist Consultation', 'fr' => 'Consultation Spécialiste', 'ar' => 'استشارة أخصائي'],
-            ['code' => 'checkup', 'source' => 'doctor', 'en' => 'Medical Checkup', 'fr' => 'Bilan de Santé', 'ar' => 'فحص طبي شامل'],
-            ['code' => 'dental_scaling', 'source' => 'dentist', 'en' => 'Dental Scaling & Cleaning', 'fr' => 'Détartrage et Nettoyage', 'ar' => 'تنظيف وتلميع الأسنان'],
-            ['code' => 'dental_extraction', 'source' => 'dentist', 'en' => 'Tooth Extraction', 'fr' => 'Extraction Dentaire', 'ar' => 'قلع الأسنان'],
-            ['code' => 'radiology_xray', 'source' => 'center', 'en' => 'X-Ray Radiography', 'fr' => 'Radiographie Standard', 'ar' => 'أشعة سينية'],
-            ['code' => 'radiology_mri', 'source' => 'center', 'en' => 'MRI Scan', 'fr' => 'IRM', 'ar' => 'رنين مغناطيسي'],
-            ['code' => 'blood_test', 'source' => 'center', 'en' => 'Complete Blood Count (CBC)', 'fr' => 'NFS / Bilan Sanguin', 'ar' => 'تحليل دم كامل'],
-            ['code' => 'physio_session', 'source' => 'physiotherapist', 'en' => 'Rehabilitation Session', 'fr' => 'Séance de Rééducation', 'ar' => 'جلسة ترويض طبي'],
-        ];
-
-        foreach ($serviceCatalogs as $srv) {
-            ServiceCatalog::updateOrCreate(['code' => $srv['code']], $srv);
         }
     }
 }

@@ -11,31 +11,33 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('professions', function (Blueprint $table) {
+        Schema::create('partner_types', function (Blueprint $table) {
             $table->string('code')->primary();
             $table->string('en')->nullable();
             $table->string('fr')->nullable();
             $table->string('ar')->nullable();
             $table->string('hex');
+            $table->string('icon_svg_dark')->nullable();
+            $table->string('icon_svg_light')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('specialities', function (Blueprint $table) {
+        Schema::create('partner_specialities', function (Blueprint $table) {
             $table->string('code')->primary();
-            $table->string('profession_code')->nullable();
+            $table->string('partner_type_code')->nullable();
             $table->string('en')->nullable();
             $table->string('fr')->nullable();
             $table->string('ar')->nullable();
             $table->timestamps();
 
-            $table->foreign('profession_code')->references('code')->on('professions')->cascadeOnDelete();
+            $table->foreign('partner_type_code')->references('code')->on('partner_types')->cascadeOnDelete();
         });
 
         Schema::create('partners', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->string('profession_code')->nullable();
-            $table->string('speciality_code')->nullable();
+            $table->string('partner_type_code')->nullable();
+            $table->string('partner_speciality_code')->nullable();
             $table->string('custom_speciality')->nullable();
             $table->string('name')->nullable();
             $table->string('wilaya_code')->nullable();
@@ -57,8 +59,8 @@ return new class extends Migration
             $table->softDeletes();
             $table->timestamps();
 
-            $table->foreign('profession_code')->references('code')->on('professions')->nullOnDelete()->cascadeOnUpdate();
-            $table->foreign('speciality_code')->references('code')->on('specialities')->nullOnDelete();
+            $table->foreign('partner_type_code')->references('code')->on('partner_types')->nullOnDelete()->cascadeOnUpdate();
+            $table->foreign('partner_speciality_code')->references('code')->on('partner_specialities')->nullOnDelete();
             $table->foreign('wilaya_code')->references('code')->on('wilayas')->nullOnDelete();
         });
 
@@ -69,25 +71,27 @@ return new class extends Migration
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
 
-            $table->time('morning_start_time')->nullable();
-            $table->time('morning_end_time')->nullable();
-            $table->boolean('morning_is_active')->default(true);
-
-            $table->time('evening_start_time')->nullable();
-            $table->time('evening_end_time')->nullable();
-            $table->boolean('evening_is_active')->default(true);
-
-            $table->boolean('is_active')->default(false);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
 
             $table->index(['partner_id', 'day_of_week']);
-            $table->index(['is_active']);
+        });
+
+        Schema::create('partner_service_categories', function (Blueprint $table) {
+            $table->string('code')->primary();
+            $table->string('partner_type_code')->nullable()->index();
+            $table->string('en')->nullable();
+            $table->string('fr')->nullable();
+            $table->string('ar')->nullable();
+
+            $table->timestamps();
+            $table->foreign('partner_type_code')->references('code')->on('partner_types')->nullOnDelete()->cascadeOnUpdate();
         });
 
         Schema::create('partner_services', function (Blueprint $table) {
             $table->id();
             $table->foreignId('partner_id')->constrained('partners')->onDelete('cascade');
-            $table->string('service_catalog_code')->nullable();
+            $table->string('partner_service_category_code')->nullable();
             $table->string('name')->nullable();
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2)->nullable();
@@ -95,16 +99,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->foreign('service_catalog_code')->references('code')->on('service_catalogs')->nullOnDelete();
-        });
-
-        Schema::create('liked_partners', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('partner_id')->constrained('partners')->cascadeOnDelete();
-            $table->timestamps();
-
-            $table->unique(['user_id', 'partner_id']);
+            $table->foreign('partner_service_category_code')->references('code')->on('partner_service_categories')->nullOnDelete();
         });
     }
 
@@ -113,11 +108,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('liked_partners');
         Schema::dropIfExists('partner_services');
         Schema::dropIfExists('partner_schedules');
         Schema::dropIfExists('partners');
-        Schema::dropIfExists('specialities');
-        Schema::dropIfExists('professions');
+        Schema::dropIfExists('partner_specialities');
+        Schema::dropIfExists('partner_types');
     }
 };

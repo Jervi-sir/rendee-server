@@ -110,7 +110,6 @@ class User extends Authenticatable implements PasskeyUser
             'userRole',
             'userDevice',
             'patient',
-            'partner.profession',
         ]);
     }
 
@@ -119,89 +118,89 @@ class User extends Authenticatable implements PasskeyUser
      *
      * @return array<string, mixed>
      */
-    public function toFormattedUserArray(): array
-    {
-        $this->loadProfileRelations();
+    // public function toFormattedUserArray(): array
+    // {
+    //     $this->loadProfileRelations();
 
-        $data = [
-            'id' => $this->id,
-            'name' => $this->name,
-            'full_name' => $this->full_name,
-            'email' => $this->email,
-            'phone_number' => $this->phone_number,
-            'image_url' => $this->full_image_url,
-            'profile_completed' => (bool) $this->profile_completed,
-            'created_at' => $this->created_at?->toIso8601String(),
-            'user_role_code' => $this->user_role_code,
-            'user_role' => $this->userRole ? [
-                'code' => $this->userRole->code,
-                'en' => $this->userRole->en,
-                'fr' => $this->userRole->fr,
-                'ar' => $this->userRole->ar,
-            ] : null,
-        ];
+    //     $data = [
+    //         'id' => $this->id,
+    //         'name' => $this->name,
+    //         'full_name' => $this->full_name,
+    //         'email' => $this->email,
+    //         'phone_number' => $this->phone_number,
+    //         'image_url' => $this->full_image_url,
+    //         'profile_completed' => (bool) $this->profile_completed,
+    //         'created_at' => $this->created_at?->toIso8601String(),
+    //         'user_role_code' => $this->user_role_code,
+    //         'user_role' => $this->userRole ? [
+    //             'code' => $this->userRole->code,
+    //             'en' => $this->userRole->en,
+    //             'fr' => $this->userRole->fr,
+    //             'ar' => $this->userRole->ar,
+    //         ] : null,
+    //     ];
 
-        if ($this->user_role_code === 'partner' && $this->partner) {
-            $p = $this->partner;
-            $data['partner'] = array_filter([
-                'id' => $p->id,
-                'name' => $p->name,
-                'profession_code' => $p->profession_code,
-                'profession' => $p->profession ? [
-                    'code' => $p->profession->code,
-                    'en' => $p->profession->en,
-                    'fr' => $p->profession->fr,
-                    'ar' => $p->profession->ar,
-                ] : null,
-                'speciality' => $p->speciality,
-                'speciality_code' => $p->speciality_code,
-                'license_number' => $p->license_number,
-                'phone' => $p->phone,
-                'wilaya' => $p->wilaya,
-                'wilaya_code' => $p->wilaya_code,
-                'commune' => $p->commune,
-                'city' => $p->city,
-                'address' => $p->address,
-                'bio' => $p->bio,
-                'is_available' => (bool) $p->is_available,
-                'is_active' => (bool) $p->is_active,
-                'is_verified' => (bool) $p->is_verified,
-            ], fn ($value) => $value !== null);
-        } elseif ($this->user_role_code === 'patient' && $this->patient) {
-            $pt = $this->patient;
-            $data['patient'] = array_filter([
-                'id' => $pt->id,
-                'date_of_birth' => $pt->date_of_birth,
-                'gender' => $pt->gender,
-                'blood_type' => $pt->blood_type,
-                'wilaya' => $pt->wilaya,
-                'wilaya_code' => $pt->wilaya_code,
-                'commune' => $pt->commune,
-                'address' => $pt->address,
-            ], fn ($value) => $value !== null);
-        }
+    //     if ($this->user_role_code === 'partner' && $this->partner) {
+    //         $p = $this->partner;
+    //         $data['partner'] = array_filter([
+    //             'id' => $p->id,
+    //             'name' => $p->name,
+    //             'profession_code' => $p->profession_code,
+    //             'profession' => $p->profession ? [
+    //                 'code' => $p->profession->code,
+    //                 'en' => $p->profession->en,
+    //                 'fr' => $p->profession->fr,
+    //                 'ar' => $p->profession->ar,
+    //             ] : null,
+    //             'speciality' => $p->speciality,
+    //             'speciality_code' => $p->speciality_code,
+    //             'license_number' => $p->license_number,
+    //             'phone' => $p->phone,
+    //             'wilaya' => $p->wilaya,
+    //             'wilaya_code' => $p->wilaya_code,
+    //             'commune' => $p->commune,
+    //             'city' => $p->city,
+    //             'address' => $p->address,
+    //             'bio' => $p->bio,
+    //             'is_available' => (bool) $p->is_available,
+    //             'is_active' => (bool) $p->is_active,
+    //             'is_verified' => (bool) $p->is_verified,
+    //         ], fn ($value) => $value !== null);
+    //     } elseif ($this->user_role_code === 'patient' && $this->patient) {
+    //         $pt = $this->patient;
+    //         $data['patient'] = array_filter([
+    //             'id' => $pt->id,
+    //             'date_of_birth' => $pt->date_of_birth,
+    //             'gender' => $pt->gender,
+    //             'blood_type' => $pt->blood_type,
+    //             'wilaya' => $pt->wilaya,
+    //             'wilaya_code' => $pt->wilaya_code,
+    //             'commune' => $pt->commune,
+    //             'address' => $pt->address,
+    //         ], fn ($value) => $value !== null);
+    //     }
 
-        return array_filter($data, fn ($value) => $value !== null);
-    }
+    //     return array_filter($data, fn ($value) => $value !== null);
+    // }
 
     /**
      * Format the standard auth JSON response (login / register / me).
      *
      * @return array{message: string, token_type?: string, access_token?: string, user: array<string, mixed>}
      */
-    public function formatAuthResponse(?string $token = null, string $message = 'Success'): array
-    {
-        $response = [
-            'message' => $message,
-        ];
+    // public function formatAuthResponse(?string $token = null, string $message = 'Success'): array
+    // {
+    //     $response = [
+    //         'message' => $message,
+    //     ];
 
-        if ($token !== null) {
-            $response['token_type'] = 'Bearer';
-            $response['access_token'] = $token;
-        }
+    //     if ($token !== null) {
+    //         $response['token_type'] = 'Bearer';
+    //         $response['access_token'] = $token;
+    //     }
 
-        $response['user'] = $this->toFormattedUserArray();
+    //     $response['user'] = $this->toFormattedUserArray();
 
-        return $response;
-    }
+    //     return $response;
+    // }
 }

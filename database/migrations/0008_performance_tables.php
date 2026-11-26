@@ -30,6 +30,15 @@ return new class extends Migration
             $table->timestamps();
             $table->index(['reviewable_type', 'reviewable_id']);
         });
+
+        Schema::create('liked_partners', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('partner_id')->constrained('partners')->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['user_id', 'partner_id']);
+        });
     }
 
     /**
@@ -37,6 +46,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('liked_partners');
         Schema::dropIfExists('recent_searches');
         Schema::dropIfExists('ratings');
     }

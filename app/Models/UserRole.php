@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole as UserRoleEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,24 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['code', 'en', 'fr', 'ar'])]
 class UserRole extends Model
 {
-    public const ADMIN = 'admin';
+    public const ADMIN = UserRoleEnum::ADMIN->value;
 
-    public const PATIENT = 'patient';
+    public const PATIENT = UserRoleEnum::PATIENT->value;
 
-    public const PARTNER = 'partner';
-
-    // Aliases for backwards compatibility
-    public const DOCTOR = 'partner';
-
-    public const DENTIST = 'partner';
-
-    public const PHARMACIST = 'partner';
-
-    public const CENTER = 'partner';
-
-    public const PSY = 'partner';
-
-    public const PROFESSIONAL = 'partner';
+    public const PARTNER = UserRoleEnum::PARTNER->value;
 
     protected $primaryKey = 'code';
 

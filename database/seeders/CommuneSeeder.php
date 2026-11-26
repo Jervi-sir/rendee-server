@@ -31,8 +31,8 @@ class CommuneSeeder extends Seeder
             return;
         }
 
-        // Cache wilayas mapped by ID to quickly lookup wilaya_id -> wilaya_code
-        $wilayasById = Wilaya::all()->keyBy('id');
+        // Cache valid wilaya codes (primary key is `code`)
+        $validWilayaCodes = array_flip(Wilaya::pluck('code')->all());
 
         $rows = [];
         $now = now();
@@ -42,8 +42,8 @@ class CommuneSeeder extends Seeder
             $wilayaId = $item['wilaya_id'] ?? null;
             $postalCode = $item['code_postal'] ?? null;
 
-            $wilaya = $wilayaId ? $wilayasById->get($wilayaId) : null;
-            $wilayaCode = $wilaya?->code ?? ($wilayaId ? sprintf('%02d', (int) $wilayaId) : null);
+            $candidateCode = $wilayaId ? sprintf('%02d', (int) $wilayaId) : null;
+            $wilayaCode = ($candidateCode && isset($validWilayaCodes[$candidateCode])) ? $candidateCode : null;
 
             $rows[] = [
                 'wilaya_code' => $wilayaCode,

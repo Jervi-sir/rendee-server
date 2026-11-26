@@ -2,12 +2,13 @@
 
 namespace Database\Seeders;
 
+use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\Partner;
+use App\Models\PartnerServiceCategory;
+use App\Models\PartnerSpeciality;
 use App\Models\Rating;
 use App\Models\RecentSearch;
-use App\Models\ServiceCatalog;
-use App\Models\Speciality;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -19,10 +20,9 @@ class PerformanceSeeder extends Seeder
     public function run(): void
     {
         $users = User::all();
-        $specialities = Speciality::all();
-        $services = ServiceCatalog::all();
-        $partners = Partner::all();
-        $completedBookings = Booking::where('status_code', 'completed')->get();
+        $specialities = PartnerSpeciality::all();
+        $serviceCategories = PartnerServiceCategory::all();
+        $completedBookings = Booking::where('status_code', BookingStatus::COMPLETED->value)->get();
 
         if ($completedBookings->isEmpty()) {
             $completedBookings = Booking::all();
@@ -52,8 +52,9 @@ class PerformanceSeeder extends Seeder
                 $label = fake()->randomElement($searchLabels);
                 if ($specialities->isNotEmpty() && fake()->boolean(40)) {
                     $label = $specialities->random()->fr ?? $specialities->random()->en;
-                } elseif ($services->isNotEmpty() && fake()->boolean(30)) {
-                    $label = $services->random()->fr ?? $services->random()->en;
+                } elseif ($serviceCategories->isNotEmpty() && fake()->boolean(30)) {
+                    $cat = $serviceCategories->random();
+                    $label = $cat->fr ?? $cat->en;
                 }
 
                 RecentSearch::create([

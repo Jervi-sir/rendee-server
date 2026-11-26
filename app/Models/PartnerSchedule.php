@@ -36,42 +36,14 @@ class PartnerSchedule extends Model
     protected function startTime(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => TimeHelper::normalize($value),
+            set: fn(?string $value) => TimeHelper::normalize($value),
         );
     }
 
     protected function endTime(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => TimeHelper::normalize($value),
-        );
-    }
-
-    protected function morningStartTime(): Attribute
-    {
-        return Attribute::make(
-            set: fn (?string $value) => TimeHelper::normalize($value),
-        );
-    }
-
-    protected function morningEndTime(): Attribute
-    {
-        return Attribute::make(
-            set: fn (?string $value) => TimeHelper::normalize($value),
-        );
-    }
-
-    protected function eveningStartTime(): Attribute
-    {
-        return Attribute::make(
-            set: fn (?string $value) => TimeHelper::normalize($value),
-        );
-    }
-
-    protected function eveningEndTime(): Attribute
-    {
-        return Attribute::make(
-            set: fn (?string $value) => TimeHelper::normalize($value),
+            set: fn(?string $value) => TimeHelper::normalize($value),
         );
     }
 

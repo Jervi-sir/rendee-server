@@ -2,34 +2,29 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Profession extends Model
+#[Fillable([
+    'code',
+    'en',
+    'fr',
+    'ar',
+    'hex',
+    'icon_svg_dark',
+    'icon_svg_light',
+])]
+class PartnerType extends Model
 {
     public const DOCTOR = 'doctor';
-
     public const PSYCHOLOGIST = 'psychologist';
-
     public const DENTIST = 'dentist';
-
     public const PHARMACY = 'pharmacy';
 
     protected $primaryKey = 'code';
-
     protected $keyType = 'string';
-
     public $incrementing = false;
-
-    protected $fillable = [
-        'code',
-        'en',
-        'fr',
-        'ar',
-        'hex',
-        'icon_svg_dark',
-        'icon_svg_light',
-    ];
 
     /**
      * Get the full URL for the dark SVG icon.
@@ -61,16 +56,11 @@ class Profession extends Model
 
     public function partners(): HasMany
     {
-        return $this->hasMany(Partner::class, 'profession_code', 'code');
+        return $this->hasMany(Partner::class, 'partner_type_code', 'code');
     }
 
     public function specialities(): HasMany
     {
-        return $this->hasMany(Speciality::class, 'profession_code', 'code');
-    }
-
-    public function professionals(): HasMany
-    {
-        return $this->partners();
+        return $this->hasMany(PartnerSpeciality::class, 'partner_type_code', 'code');
     }
 }

@@ -58,11 +58,6 @@ class Patient extends Model
         return $this->belongsTo(Commune::class, 'commune_id');
     }
 
-    public function getCommuneCodeAttribute(): ?string
-    {
-        return $this->commune?->code;
-    }
-
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

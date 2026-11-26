@@ -32,16 +32,6 @@ class Commune extends Model
         return $this->belongsTo(Wilaya::class, 'wilaya_code', 'code');
     }
 
-    public function getLatAttribute(): ?float
-    {
-        return $this->getLatitudeAttribute();
-    }
-
-    public function getLngAttribute(): ?float
-    {
-        return $this->getLongitudeAttribute();
-    }
-
     public function getLatitudeAttribute(): ?float
     {
         if (isset($this->attributes['lat']) && $this->attributes['lat'] !== null) {

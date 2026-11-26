@@ -14,34 +14,31 @@ return new class extends Migration
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
             $table->string('reference')->unique();
-            $table->foreignId('patient_id')->nullable()->constrained('patients')->onDelete('set null');
-            $table->foreignId('partner_id')->nullable()->constrained('partners')->onDelete('cascade');
-            $table->foreignId('partner_service_id')->nullable()->constrained('partner_services')->onDelete('cascade');
-            $table->foreignId('partner_schedule_id')->nullable()->constrained('partner_schedules')->onDelete('cascade');
-            $table->string('status_code')->nullable();
+            $table->foreignId('patient_id')->nullable()->constrained('patients')->nullOnDelete();
+            $table->foreignId('partner_id')->nullable()->constrained('partners')->nullOnDelete();
+            $table->foreignId('partner_service_id')->nullable()->constrained('partner_services')->nullOnDelete();
+            $table->foreignId('partner_schedule_id')->nullable()->constrained('partner_schedules')->nullOnDelete();
+            $table->string('status_code')->nullable()->index();
 
-            $table->unsignedBigInteger('schedule_id')->nullable();
             $table->string('patient_name');
             $table->string('patient_phone');
             $table->date('booking_date');
             $table->time('booking_time');
-            $table->boolean('is_center')->default(false);
             $table->date('proposed_date')->nullable();
             $table->time('proposed_time')->nullable();
             $table->boolean('has_pending_proposal')->default(false);
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->foreign('status_code')->references('code')->on('statuses')->nullOnDelete();
+            $table->index(['partner_id', 'booking_date', 'booking_time']);
         });
         Schema::create('booking_histories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->constrained()->onDelete('cascade');
-            $table->string('status_code')->nullable();
+            $table->foreignId('booking_id')->constrained()->cascadeOnDelete();
+            $table->string('status_code')->nullable()->index();
             $table->text('notes')->nullable();
-            $table->foreignId('changed_by')->nullable()->constrained('users')->onDelete('set null');
+            $table->foreignId('changed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->foreign('status_code')->references('code')->on('statuses')->nullOnDelete();
         });
     }
 
@@ -50,7 +47,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('bookings');
         Schema::dropIfExists('booking_histories');
+        Schema::dropIfExists('bookings');
     }
 };
