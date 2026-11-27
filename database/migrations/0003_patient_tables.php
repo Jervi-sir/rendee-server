@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->date('date_of_birth')->nullable();
+            $table->unsignedSmallInteger('approximate_age')->nullable();
             $table->text('gender')->nullable();
             $table->string('wilaya_code')->nullable();
             $table->foreignId('commune_id')->nullable()->constrained()->nullOnDelete();

@@ -53,7 +53,7 @@ class CalendarController extends Controller
             ->orderBy('booking_time')
             ->get();
 
-        $events = $bookings->map(fn (Booking $booking) => [
+        $events = $bookings->map(fn(Booking $booking) => [
             'id' => $booking->id,
             'reference' => $booking->reference,
             'date' => $booking->booking_date?->format('Y-m-d'),
@@ -66,6 +66,7 @@ class CalendarController extends Controller
             'service_name' => $booking->partnerService?->name,
             'duration_minutes' => $booking->partnerService?->duration_minutes,
             'has_pending_proposal' => (bool) $booking->has_pending_proposal,
+            'is_locked' => true,
         ])->values();
 
         return response()->json([
@@ -73,7 +74,7 @@ class CalendarController extends Controller
             'lang' => $lang,
             'start_date' => $startDate,
             'end_date' => $endDate,
-            'count' => $events->count(),
+            'count' => $events->ount(),
             'events' => $events,
         ]);
     }

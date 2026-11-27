@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'status_code',
     'patient_name',
     'patient_phone',
+    'patient_age',
     'booking_date',
     'booking_time',
     'proposed_date',
@@ -32,6 +33,7 @@ class Booking extends Model
     {
         return [
             'status_code' => BookingStatus::class,
+            'patient_age' => 'integer',
             'booking_date' => 'date:Y-m-d',
             'booking_time' => 'string',
             'proposed_date' => 'date:Y-m-d',

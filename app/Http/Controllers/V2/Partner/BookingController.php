@@ -34,6 +34,7 @@ class BookingController extends Controller
         $validated = $request->validate([
             'status_code' => ['nullable', 'string', Rule::in(BookingStatus::values())],
             'date' => ['nullable', 'date_format:Y-m-d'],
+            'search' => ['nullable', 'string', 'max:100'],
             'lang' => ['nullable', 'string', 'in:ar,fr,en'],
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:50'],
@@ -56,12 +57,22 @@ class BookingController extends Controller
             $query->whereDate('booking_date', $validated['date']);
         }
 
+        if (! empty($validated['search'])) {
+            $term = '%'.trim($validated['search']).'%';
+            $query->where(function ($q) use ($term) {
+                $q->where('patient_name', 'like', $term)
+                    ->orWhere('patient_phone', 'like', $term)
+                    ->orWhere('reference', 'like', $term)
+                    ->orWhereHas('partnerService', fn ($sq) => $sq->where('name', 'like', $term));
+            });
+        }
+
         $paginator = $query->orderByDesc('booking_date')
             ->orderByDesc('booking_time')
             ->paginate($perPage, ['*'], 'page', $page);
 
         $bookings = collect($paginator->items())
-            ->map(fn (Booking $booking) => $this->formatBooking($booking, $lang, false))
+            ->map(fn(Booking $booking) => $this->formatBooking($booking, $lang, false))
             ->values();
 
         return response()->json([
@@ -256,6 +267,7 @@ class BookingController extends Controller
             'proposed_date' => $booking->proposed_date?->format('Y-m-d'),
             'proposed_time' => $booking->proposed_time ? substr($booking->proposed_time, 0, 5) : null,
             'has_pending_proposal' => (bool) $booking->has_pending_proposal,
+            'is_locked' => true,
             'notes' => $booking->notes,
             'created_at' => $booking->created_at?->toIso8601String(),
             'service' => $service ? [
@@ -267,7 +279,7 @@ class BookingController extends Controller
         ];
 
         if ($detailed) {
-            $data['histories'] = $booking->bookingHistories->map(fn (BookingHistory $history) => [
+            $data['histories'] = $booking->bookingHistories->map(fn(BookingHistory $history) => [
                 'id' => $history->id,
                 'status_code' => $history->status_code?->value,
                 'status_label' => $history->status_code?->label($lang),

@@ -36,6 +36,7 @@ class RegisterController extends Controller
       'name' => ['nullable', 'string', 'max:255'],
       'full_name' => ['nullable', 'string', 'max:255'],
       'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+      'approximate_age' => ['nullable', 'integer', 'min:0', 'max:150'],
       'phone_number' => ['required', 'string', 'max:50', Rule::unique('users', 'phone_number')],
       'password' => ['required', 'string', 'min:8', 'confirmed'],
     ]);
@@ -64,7 +65,10 @@ class RegisterController extends Controller
       ]);
 
       if ($roleEnum === UserRoleEnum::PATIENT) {
-        Patient::create(['user_id' => $user->id]);
+        Patient::create([
+          'user_id' => $user->id,
+          'approximate_age' => isset($validated['approximate_age']) ? (int) $validated['approximate_age'] : null,
+        ]);
       } elseif ($roleEnum === UserRoleEnum::PARTNER) {
         Partner::create([
           'user_id' => $user->id,

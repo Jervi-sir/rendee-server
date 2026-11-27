@@ -22,6 +22,7 @@ export type RegisterInput =
     | (RegisterBaseInput & {
           user_role_code: 'patient';
           partner_type_code?: never;
+          approximate_age?: number;
       })
     | (RegisterBaseInput & {
           user_role_code: 'partner';

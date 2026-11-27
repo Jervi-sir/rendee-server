@@ -23,6 +23,7 @@ export interface UpcomingBookingItem {
     status_code: BookingStatusCode | null;
     status_label: string | null;
     service_name: string | null;
+    is_locked: boolean;
 }
 
 export interface GetPartnerDashboardInput {

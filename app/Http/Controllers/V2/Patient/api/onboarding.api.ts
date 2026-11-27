@@ -12,6 +12,7 @@ export interface OnboardingEmergencyContactItem {
 export interface OnboardingPatientDetails {
     id: number;
     date_of_birth: string | null;
+    approximate_age: number | null;
     gender: PatientGender | null;
     wilaya_code: string | null;
     wilaya_name: string | null;
@@ -54,8 +55,9 @@ export interface UpdatePatientOnboardingInput {
     full_name?: string | null;
     phone_number?: string | null;
     email?: string | null;
-    date_of_birth: string;
-    gender: PatientGender;
+    approximate_age: number;
+    date_of_birth?: string | null;
+    gender?: PatientGender | null;
     blood_type?: string | null;
     emergency_phone?: string | null;
     wilaya_code?: string | null;

@@ -14,6 +14,7 @@ export interface CalendarEventItem {
     service_name: string | null;
     duration_minutes: number | null;
     has_pending_proposal: boolean;
+    is_locked: boolean;
 }
 
 export interface GetPartnerCalendarInput {

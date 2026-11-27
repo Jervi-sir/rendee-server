@@ -58,7 +58,7 @@ class DashboardController extends Controller
             ->orderBy('booking_time')
             ->limit(5)
             ->get()
-            ->map(fn (Booking $booking) => [
+            ->map(fn(Booking $booking) => [
                 'id' => $booking->id,
                 'reference' => $booking->reference,
                 'patient_name' => $booking->patient_name,
@@ -68,6 +68,7 @@ class DashboardController extends Controller
                 'status_code' => $booking->status_code?->value,
                 'status_label' => $booking->status_code?->label($lang),
                 'service_name' => $booking->partnerService?->name,
+                'is_locked' => true,
             ])
             ->values();
 

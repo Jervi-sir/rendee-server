@@ -68,6 +68,7 @@ export interface BookingItem {
     partner_id: number | null;
     patient_name: string;
     patient_phone: string;
+    patient_age: number | null;
     booking_date: string | null;
     booking_time: string | null;
     status_code: BookingStatusCode | null;
@@ -120,6 +121,7 @@ export interface CreateBookingInput {
     booking_time: string;
     patient_name: string;
     patient_phone: string;
+    patient_age?: number | null;
     notes?: string | null;
     lang?: BookingLang;
 }
@@ -160,6 +162,7 @@ export interface AttemptBookingOutput {
         full_name: string | null;
         email: string | null;
         phone_number: string | null;
+        approximate_age: number | null;
     };
     partner: Omit<BookingPartnerSummary, 'phone_public'>;
     services: BookingServiceItem[];

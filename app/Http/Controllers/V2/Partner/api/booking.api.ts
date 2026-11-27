@@ -41,6 +41,7 @@ export interface PartnerBookingItem {
     proposed_date: string | null;
     proposed_time: string | null;
     has_pending_proposal: boolean;
+    is_locked: boolean;
     notes: string | null;
     created_at: string | null;
     service: PartnerBookingService | null;
@@ -53,6 +54,7 @@ export interface PartnerBookingDetailed extends PartnerBookingItem {
 export interface ListPartnerBookingsInput {
     status_code?: BookingStatusCode;
     date?: string;
+    search?: string;
     lang?: PartnerLang;
     page?: number;
     per_page?: number;

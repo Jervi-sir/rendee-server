@@ -7,6 +7,7 @@ use App\Http\Controllers\V2\Partner\NotesController;
 use App\Http\Controllers\V2\Partner\OnboardingController;
 use App\Http\Controllers\V2\Partner\PartnerServiceController;
 use App\Http\Controllers\V2\Partner\PatientController;
+use App\Http\Controllers\V2\Partner\PaymentController;
 use App\Http\Controllers\V2\Partner\ProfileController;
 use App\Http\Controllers\V2\Partner\ScheduleController;
 use App\Http\Controllers\V2\Partner\ServicesController;
@@ -25,6 +26,10 @@ Route::middleware('auth:sanctum')
         // Dashboard & Calendar
         Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('calendar', [CalendarController::class, 'index'])->name('calendar');
+
+        // Payment
+        Route::get('payment/subscription-url', [PaymentController::class, 'subscriptionUrl'])->name('payment.subscription-url');
+        Route::get('payment/more-services-url', [PaymentController::class, 'moreServicesUrl'])->name('payment.more-services-url');
 
         // Profile
         Route::get('profile', [ProfileController::class, 'show'])->name('profile.show');

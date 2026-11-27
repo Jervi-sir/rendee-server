@@ -139,6 +139,7 @@ class BookingController extends Controller
             'booking_time' => ['required', 'string'],
             'patient_name' => ['required', 'string', 'max:255'],
             'patient_phone' => ['required', 'string', 'max:30'],
+            'patient_age' => ['nullable', 'integer', 'min:0', 'max:150'],
             'notes' => ['nullable', 'string'],
             'lang' => ['nullable', 'string', 'in:ar,fr,en'],
         ]);
@@ -147,6 +148,10 @@ class BookingController extends Controller
 
         $booking = DB::transaction(function () use ($user, $validated): Booking {
             $patient = $user->patient ?? Patient::create(['user_id' => $user->id]);
+
+            if ($patient->approximate_age === null && isset($validated['patient_age'])) {
+                $patient->update(['approximate_age' => $validated['patient_age']]);
+            }
 
             $carbonDate = Carbon::parse($validated['booking_date']);
             $schedule = PartnerSchedule::where('partner_id', $validated['partner_id'])
@@ -162,6 +167,7 @@ class BookingController extends Controller
                 'status_code' => BookingStatus::PENDING,
                 'patient_name' => $validated['patient_name'],
                 'patient_phone' => $validated['patient_phone'],
+                'patient_age' => $validated['patient_age'] ?? null,
                 'booking_date' => $validated['booking_date'],
                 'booking_time' => TimeHelper::normalize($validated['booking_time']) ?? $validated['booking_time'],
                 'has_pending_proposal' => false,
@@ -390,6 +396,7 @@ class BookingController extends Controller
                 'full_name' => $user->full_name,
                 'email' => $user->email,
                 'phone_number' => $user->phone_number,
+                'approximate_age' => $user->patient?->approximate_age,
             ],
             'partner' => [
                 'id' => (int) $partner->id,
@@ -465,6 +472,7 @@ class BookingController extends Controller
             'partner_id' => $booking->partner_id,
             'patient_name' => $booking->patient_name,
             'patient_phone' => $booking->patient_phone,
+            'patient_age' => $booking->patient_age,
             'booking_date' => $booking->booking_date?->format('Y-m-d'),
             'booking_time' => $booking->booking_time ? substr($booking->booking_time, 0, 5) : null,
             'status_code' => $booking->status_code?->value,

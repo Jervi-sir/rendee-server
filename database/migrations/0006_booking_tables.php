@@ -22,6 +22,7 @@ return new class extends Migration
 
             $table->string('patient_name');
             $table->string('patient_phone');
+            $table->unsignedSmallInteger('patient_age')->nullable();
             $table->date('booking_date');
             $table->time('booking_time');
             $table->date('proposed_date')->nullable();

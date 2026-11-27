@@ -51,11 +51,11 @@ class OnboardingController extends Controller
 
         $validated = $request->validate([
             'full_name' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'phone_number' => ['sometimes', 'nullable', 'string', 'max:50', Rule::unique('users', 'phone_number')->ignore($user->id)],
             'email' => ['sometimes', 'nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'date_of_birth' => ['required', 'date'],
-            'gender' => ['required', 'string', 'in:male,female'],
-            'blood_type' => ['nullable', 'string', 'max:10'],
+            'approximate_age' => ['required', 'integer', 'min:0', 'max:150'],
+            'date_of_birth' => ['sometimes', 'nullable', 'date'],
+            'gender' => ['sometimes', 'nullable', 'string', 'in:male,female'],
+            'blood_type' => ['sometimes', 'nullable', 'string', 'max:10'],
             'emergency_phone' => ['nullable', 'string', 'max:50'],
             'wilaya_code' => ['nullable', 'string', Rule::exists('wilayas', 'code')],
             'commune_id' => ['nullable', 'integer', Rule::exists('communes', 'id')],
@@ -77,7 +77,7 @@ class OnboardingController extends Controller
         DB::transaction(function () use ($request, $user, $validated, $lang): void {
             $this->handleAvatarUpload($request, $user, $validated);
 
-            foreach (['full_name', 'phone_number', 'email'] as $field) {
+            foreach (['full_name', 'email'] as $field) {
                 if (array_key_exists($field, $validated)) {
                     $user->{$field} = $validated[$field];
                 }
@@ -85,8 +85,13 @@ class OnboardingController extends Controller
 
             $patient = $user->patient ?? new Patient(['user_id' => $user->id]);
 
-            $patient->date_of_birth = substr((string) $validated['date_of_birth'], 0, 10);
-            $patient->gender = $validated['gender'];
+            $patient->approximate_age = (int) $validated['approximate_age'];
+            if (array_key_exists('date_of_birth', $validated) && $validated['date_of_birth']) {
+                $patient->date_of_birth = substr((string) $validated['date_of_birth'], 0, 10);
+            }
+            if (array_key_exists('gender', $validated) && $validated['gender']) {
+                $patient->gender = $validated['gender'];
+            }
             $patient->address = $validated['address'];
 
             if (array_key_exists('blood_type', $validated)) {
@@ -194,7 +199,7 @@ class OnboardingController extends Controller
 
     private function calculateCompletionPercentage(User $user, ?Patient $patient): int
     {
-        $total = 7;
+        $total = 6;
         $filled = 0;
 
         if (! empty($user->full_name) || ! empty($user->name)) {
@@ -203,10 +208,7 @@ class OnboardingController extends Controller
         if (! empty($user->phone_number)) {
             $filled++;
         }
-        if ($patient?->date_of_birth) {
-            $filled++;
-        }
-        if (! empty($patient?->gender)) {
+        if ($patient?->approximate_age !== null) {
             $filled++;
         }
         if (! empty($patient?->wilaya_code)) {
@@ -240,6 +242,7 @@ class OnboardingController extends Controller
             'patient' => $patient ? [
                 'id' => $patient->id,
                 'date_of_birth' => $patient->date_of_birth?->format('Y-m-d'),
+                'approximate_age' => $patient->approximate_age,
                 'gender' => $patient->gender,
                 'wilaya_code' => $patient->wilaya_code,
                 'wilaya_name' => $this->pickLang($patient->wilaya, $lang),

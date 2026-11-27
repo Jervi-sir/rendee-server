@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'user_id',
     'date_of_birth',
+    'approximate_age',
     'gender',
     'wilaya_code',
     'commune_id',
@@ -36,6 +37,7 @@ class Patient extends Model
     {
         return [
             'date_of_birth' => 'date:Y-m-d',
+            'approximate_age' => 'integer',
             'allergies' => 'array',
             'chronic_diseases' => 'array',
             'medications' => 'array',
