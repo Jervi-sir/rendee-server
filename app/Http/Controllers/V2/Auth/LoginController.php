@@ -23,13 +23,13 @@ class LoginController extends Controller
 
         $phoneNumber = trim($credentials['phone_number']);
 
-        $user = User::where('phone_number', $phoneNumber)->first();
+        $user = User::withTrashed()->where('phone_number', $phoneNumber)->first();
 
         if (! $user) {
             $digitsOnly = preg_replace('/[^\d]/', '', $phoneNumber);
             if (strlen($digitsOnly) >= 9) {
                 $last9Digits = substr($digitsOnly, -9);
-                $user = User::where('phone_number', 'like', "%{$last9Digits}")->first();
+                $user = User::withTrashed()->where('phone_number', 'like', "%{$last9Digits}")->first();
             }
         }
 
@@ -37,6 +37,24 @@ class LoginController extends Controller
             throw ValidationException::withMessages([
                 'phone_number' => ['The provided credentials are incorrect.'],
             ]);
+        }
+
+        if ($user->trashed()) {
+            $deletedAt = $user->deleted_at ?? now();
+            $permanentDeletionAt = $deletedAt->copy()->addDays(AccountController::RECOVERY_WINDOW_DAYS);
+            $daysRemaining = (int) ceil(max(0, now()->floatDiffInDays($permanentDeletionAt, false)));
+
+            return response()->json([
+                'success' => false,
+                'code' => 'ACCOUNT_DELETED',
+                'message' => 'This account has been deleted.',
+                'deleted_at' => $deletedAt->toIso8601String(),
+                'permanent_deletion_at' => $permanentDeletionAt->toIso8601String(),
+                'days_remaining' => $daysRemaining,
+                'recovery_window_days' => AccountController::RECOVERY_WINDOW_DAYS,
+                'can_recover' => $daysRemaining > 0,
+                'phone_number' => $user->phone_number,
+            ], 403);
         }
 
         $token = $user->createToken('auth-token')->plainTextToken;

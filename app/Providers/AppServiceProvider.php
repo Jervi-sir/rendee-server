@@ -4,8 +4,12 @@ namespace App\Providers;
 
 use App\Models\PartnerSchedule;
 use App\Models\PartnerService;
+use App\Services\AlgeriaOtp\AlgeriaOtpService;
+use App\Services\AlgeriaOtp\Contracts\AlgeriaOtpServiceInterface;
 use App\Services\NabdaOtp\Contracts\NabdaOtpServiceInterface;
 use App\Services\NabdaOtp\NabdaOtpService;
+use App\Services\Otp\Contracts\OtpServiceInterface;
+use App\Services\Otp\OtpService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
@@ -22,6 +26,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(NabdaOtpServiceInterface::class, fn() => new NabdaOtpService);
+        $this->app->singleton(AlgeriaOtpServiceInterface::class, fn() => new AlgeriaOtpService);
+        $this->app->singleton(OtpServiceInterface::class, OtpService::class);
     }
 
     /**

@@ -45,4 +45,14 @@ return [
         'default_template' => env('NABDA_OTP_DEFAULT_TEMPLATE', 'رمز التحقق الخاص بك هو: :code'),
         'default_country_code' => env('NABDA_OTP_DEFAULT_COUNTRY_CODE', '213'),
     ],
+
+    'algeria_otp' => [
+        'base_url' => env('ALGERIA_OTP_BASE_URL', 'https://api.algeriaotp.com'),
+        'api_key' => env('ALGERIA_OTP_API_KEY'),
+        'timeout' => (int) env('ALGERIA_OTP_TIMEOUT', 15),
+        'connect_timeout' => (int) env('ALGERIA_OTP_CONNECT_TIMEOUT', 5),
+        'retry_times' => (int) env('ALGERIA_OTP_RETRY_TIMES', 2),
+        'retry_sleep_ms' => (int) env('ALGERIA_OTP_RETRY_SLEEP_MS', 200),
+        'default_locale' => env('ALGERIA_OTP_DEFAULT_LOCALE', 'fr'),
+    ],
 ];

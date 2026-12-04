@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\OtpTestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,3 +48,10 @@ Route::prefix('v2')->group(function () {
     require __DIR__ . '/apiV2/patient.php';
     require __DIR__ . '/apiV2/partner.php';
 });
+
+if (! app()->isProduction()) {
+    Route::prefix('test/otp')->group(function () {
+        Route::post('/send', [OtpTestController::class, 'send'])->name('api.test.otp.send');
+        Route::post('/check', [OtpTestController::class, 'check'])->name('api.test.otp.check');
+    });
+}
